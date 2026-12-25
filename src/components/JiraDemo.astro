@@ -17,7 +17,7 @@ const columns = ['To do', 'In progress', 'Done'];
   <div class="jd-content">
     <div class="jd-heading"><div><small>PROJECT / ISSUE VIEW</small><h3>Engineering board</h3></div><span class="jd-count">{issues.length} issues</span></div>
     <p class="jd-hint">Explore completed work in simulated lanes. Open a card to move it, or drag it between lanes.</p>
-    <div class="jd-board" tabindex="0" aria-label="Board lanes, scroll horizontally on small screens">
+    <div class="jd-board" role="group" aria-label="Board lanes">
       {columns.map((col, c) => <div class="jd-col" data-col={c}>
         <h4><i class={'jd-dot dot-' + c}></i>{col} <span class="jd-num"></span></h4>
         {issues.map((issue, i) => issue.lane === c && <button type="button" class="jd-card" draggable="true" data-issue={i} data-detail={JSON.stringify(issue)}>
@@ -142,5 +142,8 @@ const columns = ['To do', 'In progress', 'Done'];
   .jd-fields{border-left:1px solid #dbe3ee;padding-left:16px}.jd-field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:12px}.jd-field span{color:#52647e}.jd-field strong{font-weight:600;text-align:right}
   .jd-status{padding:6px;border:1px solid #aebdd2;border-radius:6px;background:white;color:#24334b;font:inherit;min-width:0}
   .jira-demo :focus-visible{outline:3px solid #2563eb;outline-offset:2px}.jd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  @media(max-width:600px){.jd-content{padding:12px}.jd-board{grid-template-columns:repeat(3,minmax(190px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 9px}.jd-col{padding:8px;scroll-snap-align:start}.jd-card{padding:9px}.jd-bar{padding:0 10px}.jd-detail-grid{grid-template-columns:1fr;gap:14px}.jd-fields{border-left:0;border-top:1px solid #dbe3ee;padding:12px 0 0}.jd-foot{align-items:flex-start}}
+  @media(max-width:600px){.jd-content{padding:12px}.jd-board{grid-template-columns:minmax(0,1fr)}.jd-col{min-height:54px;padding:8px}.jd-col h4{margin-bottom:6px}
+  .jd-card{padding:10px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .jd-card-title{font-size:14px}.jd-meta{margin:0;white-space:nowrap;font-size:11px}.jd-avatar,.jd-type{display:none}
+  .jd-card:last-child{margin-bottom:0}.jd-status{font-size:15px;min-height:40px}.jd-bar{padding:0 10px}.jd-detail-grid{grid-template-columns:1fr;gap:14px}.jd-fields{border-left:0;border-top:1px solid #dbe3ee;padding:12px 0 0}.jd-foot{align-items:flex-start}}
 </style>

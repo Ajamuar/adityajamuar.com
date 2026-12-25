@@ -40,14 +40,14 @@
   .bx-studio .bx-inspector{border-left:1px solid var(--border,#343942)}
   .bx-studio .bx-caption{font:600 12px var(--font-mono,monospace);margin-bottom:12px}
   .bx-studio .bx-caption span{color:var(--muted,#a3a8b0);font-weight:400}
-  .bx-studio .bx-layer-list{display:grid;gap:6px;max-height:240px;overflow:auto}
+  .bx-studio .bx-layer-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:240px;overflow:auto}
   .bx-studio .bx-layer-list button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 8px}
   .bx-studio .bx-layer-list button span:first-child{font:600 12px var(--font-mono,monospace);color:var(--muted,#a3a8b0);width:19px;flex:none}
-  .bx-studio .bx-layer-list button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bx-studio .bx-layer-list button span:last-child{min-width:0;overflow-wrap:anywhere;white-space:normal}
   .bx-studio .bx-layer-list button[aria-pressed=true]{border-color:var(--bx-accent);background:color-mix(in srgb,var(--bx-accent) 12%,var(--surface,#15181d));color:var(--text,inherit)}
   .bx-studio .bx-add{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
   .bx-studio .bx-add select{flex:1;max-width:100%}
-  .bx-studio .bx-add button{background:var(--bx-accent);color:var(--bx-on);border-color:transparent;font-weight:700}
+  .bx-studio .bx-add button{background:var(--accent-fill);color:var(--bx-on);border-color:transparent;font-weight:700}
   .bx-studio .bx-stage{background-image:radial-gradient(#80808038 1px,transparent 1px);background-size:14px 14px}
   .bx-studio .bx-canvas{display:flex;justify-content:center;align-items:flex-start;max-height:390px;overflow:auto;padding:3px 3px 8px}
   .bx-studio .bx-screen{position:relative;display:flex;flex-direction:column;gap:10px;width:min(220px,100%);min-height:265px;padding:31px 14px 17px;border:5px solid #343843;border-radius:24px;background:#f6f5ef;color:#262733;box-shadow:0 7px 18px #0003;overflow-wrap:anywhere}
@@ -85,6 +85,15 @@
     .bx-studio .bx-screen{width:min(200px,100%);min-height:235px;padding:28px 12px 14px}
     .bx-studio .bx-screen button{padding:8px}
     .bx-studio .bx-add select{width:100%;flex-basis:100%}
+  }
+  .bx-studio .bx-layer-list button{min-width:0;min-height:40px}
+  .bx-studio .bx-layer-list button span:first-child{width:14px}
+  .bx-studio .bx-add button:hover{background:color-mix(in srgb,var(--accent-fill) 85%,white)}
+  @media(max-width:540px){
+    .bx-studio .bx-layer-list button{padding:8px 6px;gap:4px}
+    .bx-studio .bx-layer-list button span:first-child{display:none}
+    .bx-studio .bx-inspector input,.bx-studio .bx-inspector select{font-size:16px}
+    .bx-studio .bx-move button,.bx-studio .bx-add button{min-height:40px}
   }
 </style>
 <script>
