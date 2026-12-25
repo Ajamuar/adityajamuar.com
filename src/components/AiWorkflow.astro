@@ -1,4 +1,5 @@
 ---
+import PipelineDemo from "./PipelineDemo.astro";
 import { practices } from "../data/site";
 
 const icons: Record<string, { stroke: string; paths: string }> = {
@@ -29,6 +30,7 @@ const icons: Record<string, { stroke: string; paths: string }> = {
       I treat AI agents like a well-run squad: clear roles, shared context, and guardrails that keep a person accountable for what ships.
     </p>
   </div>
+  <PipelineDemo />
   <ul class="grid" style="--min: 250px">
     {practices.map((p) => (
       <li class="card">

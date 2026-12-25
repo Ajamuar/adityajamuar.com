@@ -1,0 +1,166 @@
+---
+import { highlights, releases } from '../data/site';
+const intuit = releases.find(r => r.company === 'Intuit')!;
+const issues = [
+  ...highlights,
+  {org:'intuit',area:'video',title:'Multi-participant video meetings',body:intuit.items.slice(0,2).join(' ')}
+].map((item,i)=>({
+  ...item,
+  company:({epilot:'epilot',atlassian:'Atlassian',geekyants:'GeekyAnts',intuit:'Intuit'} as Record<string,string>)[item.org],
+  key:'AJ-'+(104+i),
+  lane:item.org==='epilot'?1:2,
+  type:item.area==='reliability'||item.area==='ai'?'Task':'Story'
+})).sort((a,b)=>Number(b.org==='atlassian')-Number(a.org==='atlassian'));
+const columns = ['To do', 'In progress', 'Done'];
+---
+<section class="jira-demo" aria-label="Interactive Jira-inspired achievement board">
+  <div class="jd-bar"><span class="jd-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="white"/><path d="M12 8 16 12 12 16 8 12Z" fill="#155bd5"/></svg></span><strong>Jira</strong><span class="jd-divider"></span><span>Issue View</span><span class="jd-badge">Simulation</span></div>
+  <div class="jd-content">
+    <div class="jd-heading"><div><small>PROJECT / PORTFOLIO</small><h3>Career board</h3></div><span class="jd-count">{issues.length} issues</span></div>
+    <p class="jd-hint">Open a card to explore the work or drag it to change its status.</p>
+    <div class="jd-board" role="group" aria-label="Board lanes">
+      {columns.map((col, c) => <div class="jd-col" data-col={c}>
+        <h4><i class={'jd-dot dot-' + c}></i>{col} <span class="jd-num"></span></h4>
+        {issues.map((issue, i) => issue.lane === c && <button type="button" class="jd-card" draggable="true" data-issue={i} data-detail={JSON.stringify(issue)}>
+          <span class="jd-summary"><span class="jd-company">{issue.company}</span><span class="jd-card-title">{issue.title}</span></span><span class="jd-meta"><span><i class={'jd-type ' + (issue.type === 'Task' ? 'task' : '')} aria-hidden="true">{issue.type === 'Task' ? '✓' : '▤'}</i> {issue.key}</span><span class="jd-avatar" title="Aditya Jamuar">AJ</span></span>
+        </button>)}
+      </div>)}
+    </div>
+    <div class="jd-foot"><span>Changes stay in this demo.</span><button class="jd-reset" type="button">Reset board</button></div>
+  </div>
+  <dialog class="jd-dialog" aria-label="Issue details">
+    <div class="jd-dialog-top"><span>Issue View <span aria-hidden="true"> / </span><b class="jd-key"></b></span><button type="button" class="jd-close" aria-label="Close issue">×</button></div>
+    <h3 class="jd-title"></h3>
+    <div class="jd-detail-grid">
+      <div><h4>Description</h4><p class="jd-body"></p></div>
+      <div class="jd-fields">
+        <h4>Details</h4>
+        <div class="jd-field"><span>Company</span><strong class="jd-org"></strong></div>
+        <div class="jd-field"><span>Type</span><strong class="jd-kind"></strong></div>
+        <div class="jd-field"><span>Area</span><strong class="jd-area"></strong></div>
+        <div class="jd-field"><span>Owner</span><strong>Aditya Jamuar</strong></div>
+        <label class="jd-field"><span>Demo status</span><select class="jd-status">{columns.map((col, i) => <option value={i}>{col}</option>)}</select></label>
+      </div>
+    </div>
+  </dialog>
+  <span class="jd-live" role="status" aria-live="polite"></span>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.jira-demo').forEach(root => {
+    const dialog = root.querySelector<HTMLDialogElement>('.jd-dialog')!;
+    const status = root.querySelector<HTMLSelectElement>('.jd-status')!;
+    const cols = [...root.querySelectorAll<HTMLElement>('.jd-col')];
+    const cards = [...root.querySelectorAll<HTMLButtonElement>('.jd-card')];
+    const live = root.querySelector('.jd-live')!;
+    const names = ['To do','In progress','Done'];
+    let active: HTMLButtonElement | null = null;
+    let dragged: HTMLButtonElement | null = null;
+    const refresh = () => cols.forEach(col => col.querySelector('.jd-num')!.textContent = String(col.querySelectorAll('.jd-card').length));
+    const move = (card: HTMLButtonElement, index: number) => {
+      if (!cols[index] || card.parentElement === cols[index]) return;
+      cols[index].append(card);
+      refresh();
+      live.textContent = card.querySelector('.jd-card-title')!.textContent + ' moved to ' + names[index];
+    };
+    const clearDrag = () => {
+      dragged?.classList.remove('jd-dragging');
+      dragged = null;
+      cols.forEach(c => c.classList.remove('jd-over'));
+    };
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        active = card;
+        const detail = JSON.parse(card.dataset.detail || '{}');
+        root.querySelector('.jd-key')!.textContent = detail.key;
+        root.querySelector('.jd-title')!.textContent = detail.title;
+        root.querySelector('.jd-body')!.textContent = detail.body;
+        root.querySelector('.jd-kind')!.textContent = detail.type;
+        root.querySelector('.jd-org')!.textContent = detail.company;
+        root.querySelector('.jd-area')!.textContent = detail.area;
+        status.value = card.parentElement!.dataset.col!;
+        dialog.showModal();
+      });
+      card.addEventListener('dragstart', e => {
+        dragged = card;
+        card.classList.add('jd-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', card.dataset.issue!);
+        }
+      });
+      card.addEventListener('dragend', clearDrag);
+    });
+    cols.forEach((col, index) => {
+      col.addEventListener('dragover', e => {
+        if (!dragged) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        cols.forEach(c => c.classList.toggle('jd-over', c === col));
+      });
+      col.addEventListener('dragleave', e => {
+        if (!(e.relatedTarget instanceof Node) || !col.contains(e.relatedTarget)) col.classList.remove('jd-over');
+      });
+      col.addEventListener('drop', e => {
+        if (!dragged) return;
+        e.preventDefault();
+        move(dragged, index);
+        clearDrag();
+      });
+    });
+    status.addEventListener('change', () => { if (active) move(active, Number(status.value)); });
+    root.querySelector('.jd-close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => { active?.focus(); active = null; });
+    root.querySelector('.jd-reset')!.addEventListener('click', () => {
+      cards.forEach(card => cols[JSON.parse(card.dataset.detail!).lane].append(card));
+      refresh();
+      live.textContent = 'Board reset to its initial simulated lanes';
+    });
+    refresh();
+  });
+</script>
+<style>
+  .jira-demo{
+    --board:#f5f7fb;--lane:#e8edf5;--paper:#fff;--text-jira:#20324b;--secondary:#475d79;
+    --rule:#ced8e7;--key:#2459ad;--tag:#dbe8ff;--hover:#dce8ff;--ring:#2563eb
+  }
+  :global(html[data-theme=dark]) .jira-demo{
+    --board:#191f28;--lane:#10161e;--paper:#252e3a;--text-jira:#e4ecf7;--secondary:#acbdd3;
+    --rule:#3b485b;--key:#9bc4ff;--tag:#243c5d;--hover:#1c3554;--ring:#72aaff
+  }
+  .jd-company{display:block;font-size:12px;color:var(--secondary);margin-bottom:4px;font-weight:500}
+  .jd-col:not(:has(.jd-card))::after{content:'Drop an issue here';display:block;border:1px dashed var(--rule);border-radius:8px;text-align:center;padding:18px 6px;color:var(--secondary);font-size:13px}
+  .jd-field strong{text-transform:none}
+  .jd-area::first-letter{text-transform:uppercase}
+  @media(max-width:600px){.jd-col:not(:has(.jd-card))::after{display:none}.jd-col:not(:has(.jd-card)){min-height:0}}
+
+  .jira-demo{background:var(--board);color:var(--text-jira);border:1px solid var(--rule);border-radius:14px;overflow:hidden;font-family:system-ui,sans-serif;position:relative;color-scheme:inherit}
+  .jd-bar{height:47px;background:var(--paper);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px;padding:0 18px;font-size:14px}
+  .jd-logo{display:grid;place-items:center;background:#155bd5;color:white;width:27px;height:27px;border-radius:7px}.jd-logo svg{width:19px;height:19px}
+  .jd-divider{height:19px;border-left:1px solid var(--rule)}.jd-badge,.jd-count{background:var(--tag);color:var(--key);border-radius:20px;padding:4px 9px;font-size:12px;font-weight:650;white-space:nowrap}.jd-badge{margin-left:auto}
+  .jd-content{padding:20px}.jd-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.jd-heading small{letter-spacing:.12em;font-size:10px;color:var(--secondary);font-weight:700}
+  .jd-heading h3,.jd-title{font-size:clamp(22px,3vw,29px);margin:3px 0 0;letter-spacing:-.04em;color:var(--text-jira);line-height:1.18}
+  .jd-hint{font-size:14px;line-height:1.45;color:var(--secondary);margin:7px 0 16px}
+  .jd-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+  .jd-col{background:var(--lane);border:1px solid transparent;border-radius:10px;padding:10px;min-height:120px}.jd-over{border-color:var(--ring);background:var(--hover)}
+  .jd-col h4{display:flex;align-items:center;gap:7px;font-size:14px;margin:0 0 11px;color:var(--text-jira)}.jd-dot{width:9px;height:9px;border-radius:50%;background:#687c98}.dot-1{background:var(--ring)}.dot-2{background:#16805e}.jd-num{margin-left:auto;color:var(--secondary);font-size:12px}
+  .jd-card{width:100%;text-align:left;display:block;border:1px solid var(--rule);background:var(--paper);color:var(--text-jira);border-radius:8px;padding:11px;margin:0 0 8px;box-shadow:0 2px 4px #263b5410;cursor:grab;font:inherit}
+  .jd-card:hover{border-color:var(--ring)}.jd-dragging{opacity:.55}
+  .jd-card-title{display:block;font-weight:650;font-size:15px;line-height:1.35}.jd-meta{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--secondary);font-size:12px;font-weight:600}.jd-type{display:inline-grid;place-items:center;background:#27805a;color:white;border-radius:3px;width:15px;height:15px;font-style:normal;font-size:11px}.jd-type.task{background:#2366ce}.jd-avatar{background:var(--tag);color:var(--key);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:10px}
+  .jd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:var(--secondary)}.jd-reset{border:0;background:none;color:var(--key);font:inherit;font-weight:650;cursor:pointer;white-space:nowrap;padding:6px}
+  .jd-dialog{border:1px solid var(--rule);border-radius:15px;padding:22px;width:min(560px,calc(100% - 30px));max-height:85vh;overflow:auto;background:var(--paper);color:var(--text-jira);box-shadow:0 18px 60px #14254240;color-scheme:inherit}
+  .jd-dialog::backdrop{background:#15274477}.jd-dialog-top{display:flex;justify-content:space-between;align-items:center;color:var(--secondary);font-size:13px;font-weight:600;margin-bottom:12px}.jd-key{color:var(--key)}
+  .jd-close{border:0;background:var(--lane);border-radius:8px;font-size:23px;color:var(--text-jira);cursor:pointer;width:34px;height:34px}
+  .jd-detail-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:20px}.jd-detail-grid h4{font-size:14px;color:var(--text-jira);margin:0 0 9px}.jd-body{font-size:15px;line-height:1.55;margin:0}
+  .jd-fields{border-left:1px solid var(--rule);padding-left:16px}.jd-field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:12px}.jd-field span{color:var(--secondary)}.jd-field strong{font-weight:600;text-align:right}
+  .jd-status{padding:6px;border:1px solid var(--rule);border-radius:6px;background:var(--lane);color:var(--text-jira);font:inherit;min-width:0}
+  .jira-demo :focus-visible{outline:3px solid var(--ring);outline-offset:2px}.jd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(max-width:600px){.jd-content{padding:12px}.jd-board{grid-template-columns:minmax(0,1fr)}.jd-col{min-height:54px;padding:8px}.jd-col h4{margin-bottom:6px}
+  .jd-card{padding:10px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .jd-card-title{font-size:14px}.jd-meta{margin:0;white-space:nowrap;font-size:11px}.jd-avatar,.jd-type{display:none}
+  .jd-card:last-child{margin-bottom:0}.jd-status{font-size:15px;min-height:40px}.jd-bar{padding:0 10px}.jd-detail-grid{grid-template-columns:1fr;gap:14px}.jd-fields{border-left:0;border-top:1px solid var(--rule);padding:12px 0 0}.jd-foot{align-items:flex-start}}
+</style>

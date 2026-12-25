@@ -1,8 +1,9 @@
 ---
+import Jump from "./Jump.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const nav = [
-  { href: "#highlights", label: "Highlights" },
+  { href: "#playground", label: "Playground" },
   { href: "#ai", label: "AI workflow" },
   { href: "#changelog", label: "Changelog" },
   { href: "#hello", label: "Say hello" },
@@ -20,7 +21,7 @@ const nav = [
         ))}
       </ul>
   </nav>
-  <div class="toggle"><ThemeToggle /></div>
+  <div class="toggle" style="display:flex;align-items:center;gap:10px"><Jump /><ThemeToggle /></div>
 </header>
 
 <style>

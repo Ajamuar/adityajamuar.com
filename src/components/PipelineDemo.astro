@@ -1,0 +1,69 @@
+<section class="pipeline-demo" data-pipeline-demo aria-label="Interactive AI test repair pipeline">
+  <div class="pl-top"><span><i></i> Test repair console</span><span class="pl-state" data-state>All checks passing</span></div>
+  <div class="pl-body">
+    <div class="pl-left">
+      <div class="pl-label">WORKFLOW</div>
+      <div class="pl-flow">
+        <div class="pl-step" data-step="test"><b>01</b><span>Run tests<small data-test>12 / 12 passed</small></span></div>
+        <div class="pl-step" data-step="agent"><b>02</b><span>AI proposes repair<small data-agent>Waiting for failure</small></span></div>
+        <div class="pl-step" data-step="review"><b>03</b><span>Human review<small data-review>Pending proposal</small></span></div>
+      </div>
+      <button type="button" data-fail>Introduce failure</button>
+      <button class="pl-reset" type="button" data-reset>↺ Reset</button>
+    </div>
+    <div class="pl-editor">
+      <div class="pl-file"><span>▣ &nbsp; checkout.test.ts</span><small data-version>Baseline</small></div>
+      <div class="pl-code" data-code><div class="pl-muted">  test('calculates total', () =&gt; &#123;</div><div>    expect(total).toBe(42);</div><div class="pl-muted">  &#125;);</div></div>
+      <div class="pl-review">
+        <div class="pl-label">REPAIR REVIEW</div>
+        <p data-note aria-live="polite">Run a failure scenario to inspect the proposed change.</p>
+        <div class="pl-buttons"><button type="button" data-reject disabled>Reject fix</button><button type="button" data-approve disabled>Approve fix</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+.pipeline-demo{background:#141923;color:#e4e9f5;border:1px solid #333c50;border-radius:16px;overflow:hidden;box-shadow:0 18px 42px #11172c20;font-family:inherit;--accent:#a9a1ff}
+.pl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1b2130;border-bottom:1px solid #333c50;padding:13px 20px;font-size:12px;font-weight:650}.pl-top i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px #a9a1ff80;margin-right:7px}.pl-state{font-size:10px;color:var(--accent);border:1px solid #484365;border-radius:20px;padding:4px 9px;white-space:nowrap}
+.pl-body{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;padding:20px}.pl-label{font-size:9px;font-weight:750;letter-spacing:.15em;color:#9b9db9}.pl-flow{margin:12px 0 16px}.pl-step{display:flex;align-items:center;gap:10px;position:relative;padding:7px 0;font-size:13px;font-weight:650}.pl-step:not(:last-child):after{content:'';position:absolute;left:14px;top:36px;height:13px;width:1px;background:#40475d}.pl-step b{width:29px;height:29px;display:grid;place-items:center;border:1px solid #454c62;background:#242a39;border-radius:8px;color:#9b9db9;font-size:10px}.pl-step span small{display:block;font-size:10px;color:#a4abc0;font-weight:400;margin-top:2px}.pl-step.active b{color:#d3ceff;border-color:#8278d2;background:#373151}.pipeline-demo button{font:inherit;font-size:11px;font-weight:650;border-radius:7px;padding:8px 11px;border:1px solid #464861;background:#262b3c;color:#dfe1f2;cursor:pointer}.pipeline-demo button[data-fail],.pipeline-demo button[data-approve]{background:var(--accent);color:#201b3b;border-color:var(--accent)}.pipeline-demo button:disabled{opacity:.38;cursor:default}.pipeline-demo button:focus-visible{outline:2px solid #c7c0ff;outline-offset:2px}.pipeline-demo .pl-reset{border:0;background:transparent;color:#a4abc0}
+.pl-editor{background:#10141e;border:1px solid #333c50;border-radius:10px;overflow:hidden;min-width:0}.pl-file{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px 12px;border-bottom:1px solid #333c50;font-size:11px;font-weight:650}.pl-file small{font-size:9px;color:var(--accent)}.pl-code{font:11px/1.8 ui-monospace,monospace;padding:12px;min-height:86px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d8ec}.pl-muted{color:#838ca7}.pl-review{border-top:1px solid #333c50;padding:12px}.pl-review p{font-size:11px;line-height:1.5;color:#aeb5cc;margin:6px 0 10px}.pl-buttons{display:flex;gap:7px;flex-wrap:wrap}:global(.pl-remove){background:#572c354f;color:#f7a9ae}:global(.pl-add){background:#22543f55;color:#89e7b7}
+@media(max-width:650px){.pl-body{grid-template-columns:1fr;padding:13px;gap:14px}.pl-top{padding:11px 13px}}
+
+.pl-step,.pl-review p,.pl-top,.pipeline-demo button{font-size:14px}
+.pipeline-demo button{min-height:42px}
+.pl-code{font:13px/1.75 var(--font-mono)}
+.pl-state,.pl-label,.pl-file small,.pl-step span small,.pl-step b{font-size:12px}
+.pl-file{font-size:14px}.pl-top{flex-wrap:wrap}
+.pl-code :global(.pl-muted){color:#b7bed6}
+.pl-body{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:650px){.pl-body{grid-template-columns:minmax(0,1fr)}.pl-buttons button{padding-inline:8px}.pl-code{font-size:12px}}
+</style>
+<script>
+document.querySelectorAll<HTMLElement>('[data-pipeline-demo]').forEach(root=>{
+ const el=(s:string)=>root.querySelector<HTMLElement>(s)!;
+ const btn=(s:string)=>root.querySelector<HTMLButtonElement>(s)!;
+ let stage=0;
+ const render=()=>{
+  const states=['All checks passing','Failure detected','Revised fix ready','Repair verified'];
+  el('[data-state]').textContent=states[stage];
+  el('[data-test]').textContent=stage===0?'12 / 12 passed':stage===3?'12 / 12 passed':'11 / 12 passed';
+  el('[data-agent]').textContent=stage===0?'Waiting for failure':stage===1?'Proposal 1 generated':'Proposal 2 generated';
+  el('[data-review]').textContent=stage===0?'Pending proposal':stage===1?'Review required':stage===2?'Review revised fix':'Approved and verified';
+  el('[data-version]').textContent=['Baseline','Proposal 1','Proposal 2','Applied'][stage];
+  root.querySelectorAll<HTMLElement>('[data-step]').forEach((s,i)=>s.classList.toggle('active',i<(stage===0?1:3)));
+  const code=el('[data-code]');
+  if(stage===0) code.innerHTML='<div class="pl-muted">  test(\'calculates total\', () =&gt; {</div><div>    expect(total).toBe(42);</div><div class="pl-muted">  });</div>';
+  else if(stage===1) code.innerHTML='<div class="pl-muted">  test(\'calculates total\', () =&gt; {</div><div class="pl-remove">−   expect(total).toBe(42);</div><div class="pl-add">+   expect(total).toBe(41);</div><div class="pl-muted">  });</div>';
+  else code.innerHTML='<div class="pl-muted">  test(\'calculates total\', () =&gt; {</div><div class="pl-remove">−   const total = subtotal;</div><div class="pl-add">+   const total = subtotal + tax;</div><div>    expect(total).toBe(42);</div>';
+  el('[data-note]').textContent=['Run a failure scenario to inspect the proposed change.','The total should include 1 in tax. The agent changed the expected total to 41. Reject this fix to request a revision.','The revised fix restores tax calculation. Approve to rerun tests.','Repair applied. All 12 tests passed.'][stage];
+  btn('[data-fail]').disabled=stage!==0;
+  btn('[data-reject]').disabled=stage!==1;
+  btn('[data-approve]').disabled=stage!==2;
+ };
+ btn('[data-fail]').onclick=()=>{stage=1;render()};
+ btn('[data-reject]').onclick=()=>{stage=2;render()};
+ btn('[data-approve]').onclick=()=>{stage=3;render()};
+ btn('[data-reset]').onclick=()=>{stage=0;render()};
+ render();
+});
+</script>
