@@ -26,7 +26,7 @@ const demos = [
   <div class="section-head">
     <p class="kicker">// playground</p>
     <h2 class="h2" id="play-title">Five projects you can try.</h2>
-    <p class="lede">Open a Jira issue, join a call or break a release. These are small simulations of products I worked on. Everything runs in your browser.</p>
+    <p class="lede">These are small simulations of some of the products I have worked on. Open a Jira issue, join a call or break a release. Everything runs in your browser.</p>
   </div>
   <div class="switcher" role="tablist" aria-label="Product demos">
     {demos.map(({id, name, icon}, i) => <button type="button" role="tab" id={'switch-'+id} aria-controls={'panel-'+id} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}>
