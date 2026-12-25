@@ -64,8 +64,11 @@ const demos = [
   function route(){
     const i=tabs.findIndex(t=>location.hash==='#demo-'+t.id.slice(7));
     if(i<0) return;
-    select(i,false); section.scrollIntoView({behavior:'instant'});
+    select(i,false); section.querySelector('.switcher')!.scrollIntoView({behavior:'instant'});
   }
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#demo-"]').forEach(a=>{
+    a.addEventListener('click',()=>{if(location.hash===a.hash) route()});
+  });
   window.addEventListener('hashchange',route);
   route();
 </script>
@@ -81,4 +84,14 @@ const demos = [
   .notes h3,summary{font-size:17px;font-weight:600}
   summary{color:var(--accent);cursor:pointer}
   @media(max-width:760px){.notes{grid-template-columns:1fr}.switcher button{font-size:14px;padding:11px 9px;gap:5px}.switcher svg{width:16px}}
+
+  .switcher{scroll-margin-top:10px}
+  @media(max-width:600px){
+    .switcher{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+    .switcher button{grid-column:span 2;padding:11px 1px;font-size:14px}
+    .switcher button:nth-last-child(-n+2){grid-column:span 3}
+    .switcher svg{display:none}
+    #playground{padding-inline:14px}
+    .notes,.section-head{padding-inline:8px}
+  }
 </style>

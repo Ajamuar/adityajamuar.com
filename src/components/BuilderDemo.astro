@@ -1,35 +1,91 @@
-<section class="builder-demo" data-builder-demo>
-  <header><div><span class="eyebrow">VISUAL WORKSPACE</span><h3>BuilderX studio</h3></div><button data-reset>Reset canvas</button></header>
-  <div class="editor">
-    <div class="layers">
-      <div class="caption">Layers</div>
-      <div data-layers class="layer-list"></div>
-      <div class="add"><select data-add-type aria-label="Element type"><option>Text</option><option>Button</option><option>Card</option></select><button data-add>Add +</button></div>
+<section class="bx-studio" data-builder-demo>
+  <header class="bx-head">
+    <div><span class="bx-kicker">VISUAL WORKSPACE</span><h3>BuilderX studio</h3></div>
+    <button data-reset>Reset canvas</button>
+  </header>
+  <div class="bx-editor">
+    <aside class="bx-layers">
+      <div class="bx-caption">Layers</div>
+      <div data-layers class="bx-layer-list"></div>
+      <div class="bx-add"><select data-add-type aria-label="Element type"><option>Text</option><option>Button</option><option>Card</option></select><button data-add>Add +</button></div>
+    </aside>
+    <div class="bx-stage">
+      <div class="bx-caption">Canvas <span>Mobile</span></div>
+      <div class="bx-canvas" data-canvas-scroll><div data-canvas class="bx-screen"></div></div>
     </div>
-    <div class="canvas-area"><div class="caption">Canvas <span>Mobile</span></div><div class="canvas"><div data-canvas class="screen"></div></div></div>
-    <div class="inspector">
-      <div class="caption">Properties</div>
+    <aside class="bx-inspector">
+      <div class="bx-caption">Properties</div>
       <label>Content<input data-content maxlength="60" /></label>
       <label>Color<select data-color><option value="ink">Ink</option><option value="accent">Accent</option><option value="muted">Muted</option></select></label>
-      <div class="move"><button data-up aria-label="Move layer up">↑</button><button data-down aria-label="Move layer down">↓</button><button data-remove>Remove</button></div>
-    </div>
+      <div class="bx-move"><button data-up aria-label="Move layer up">↑</button><button data-down aria-label="Move layer down">↓</button><button data-remove>Remove</button></div>
+    </aside>
   </div>
-  <div class="codehead"><span>Generated code</span><select data-target aria-label="Code target"><option>React Native</option><option>React</option></select></div>
+  <div class="bx-codehead"><span>Generated code</span><select data-target aria-label="Code target"><option>React Native</option><option>React</option></select></div>
   <pre><code data-code></code></pre>
 </section>
-<style>
-  .builder-demo{--demo-accent:var(--accent,#8170ed);border:1px solid #80808038;border-radius:16px;padding:20px;color:inherit;background:color-mix(in srgb,currentColor 2%,transparent);font-family:inherit;box-sizing:border-box}
-  header,.caption,.codehead,.add,.move{display:flex;align-items:center;justify-content:space-between;gap:7px}header{margin-bottom:16px}.eyebrow,.caption,.codehead{font-size:11px;font-weight:600;letter-spacing:.05em}.eyebrow{color:var(--demo-accent)}h3{font-size:21px;margin:3px 0 0;letter-spacing:-.035em}
-  button,input,select{font:inherit;color:inherit;box-sizing:border-box}button,select,input{border:1px solid #80808048;background:transparent;border-radius:7px;padding:7px 8px;font-size:12px;min-width:0}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}select option{color:#222}
-  .editor{display:grid;grid-template-columns:minmax(115px, .85fr) minmax(155px,1.5fr) minmax(125px,.95fr);border:1px solid #80808038;border-radius:11px;overflow:hidden;min-height:250px}
-  .layers,.inspector{padding:11px;min-width:0}.layers{border-right:1px solid #80808032}.inspector{border-left:1px solid #80808032}.caption{margin-bottom:10px;letter-spacing:0}.caption span{font-weight:400;opacity:.65}
-  .layer-list{display:grid;gap:5px;max-height:190px;overflow:auto}.layer-list :global(button){text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.layer-list :global(button[aria-pressed=true]){border-color:var(--demo-accent);background:color-mix(in srgb,var(--demo-accent) 13%,transparent);color:var(--demo-accent)}
-  .add{margin-top:9px;flex-wrap:wrap;justify-content:flex-start}.add select{max-width:100%}.add button{background:var(--demo-accent);color:var(--on-accent,white);border-color:transparent}
-  .canvas-area{background-image:radial-gradient(#80808040 1px,transparent 1px);background-size:14px 14px;padding:10px;min-width:0}.canvas{display:grid;place-items:center;min-height:200px;max-height:310px;overflow:auto}.screen{overflow-wrap:anywhere;background:#f7f5f0;color:#262733;border:1px solid #a5a1ae;border-radius:17px;width:min(145px,100%);min-height:192px;box-sizing:border-box;padding:20px 9px 10px;display:flex;flex-direction:column;gap:7px;position:relative}.screen:before{content:"";width:30px;height:4px;border-radius:8px;background:#a5a1ae;position:absolute;top:6px;left:calc(50% - 15px)}
-  .screen :global(button){font-size:11px;overflow-wrap:anywhere;padding:6px 7px;border:1px solid transparent;text-align:left;border-radius:5px;color:#262733}.screen :global(button[data-color=accent]){color:color-mix(in srgb,var(--demo-accent) 35%,#202124)}.screen :global(button[data-color=muted]){color:#686575}.screen :global(button[data-type=Button]){background:var(--demo-accent);color:var(--on-accent,white);text-align:center}.screen :global(button[data-type=Card]){background:#e7e2f2;padding:12px 7px}.screen :global(button[aria-pressed=true]){outline:1px dashed color-mix(in srgb,var(--demo-accent) 45%,#202124);outline-offset:1px}
-  .inspector label{display:grid;gap:4px;font-size:11px;margin-bottom:9px}.inspector input,.inspector select{width:100%}.move{justify-content:flex-start;flex-wrap:wrap}.move button{padding:5px 8px}
-  .codehead{margin-top:12px;letter-spacing:0}.codehead select{padding:5px 8px}pre{margin:6px 0 0;padding:11px;border-radius:8px;background:#191c28;color:#c5b9ff;overflow:auto;font-size:12px;max-height:140px;white-space:pre-wrap;overflow-wrap:anywhere}
-  @media(max-width:570px){.builder-demo{padding:12px}.editor{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.canvas-area{grid-column:2;grid-row:1 / 3}.layers{border-right:1px solid #80808032}.inspector{border-left:0;border-top:1px solid #80808032}.canvas{min-height:190px}.move{gap:3px}.move button{padding:5px}.layers,.inspector,.canvas-area{padding:8px}.add select{width:100%}}
+<style is:global>
+  .bx-studio{--bx-accent:var(--accent,#c6f432);--bx-on:var(--on-accent,#0e1013);border:1px solid var(--border,#343942);border-radius:16px;padding:20px;color:var(--text,inherit);background:var(--surface,#15181d);min-width:0;box-sizing:border-box;font-family:inherit}
+  .bx-studio *{box-sizing:border-box}
+  .bx-studio .bx-head,.bx-studio .bx-caption,.bx-studio .bx-codehead,.bx-studio .bx-move{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bx-studio .bx-head{margin-bottom:16px}
+  .bx-studio .bx-kicker{font:600 11px var(--font-mono,monospace);letter-spacing:.09em;color:var(--bx-accent)}
+  .bx-studio h3{font-size:23px;line-height:1.2;letter-spacing:-.04em;margin:4px 0 0}
+  .bx-studio button,.bx-studio select,.bx-studio input{font:inherit;color:inherit;min-width:0}
+  .bx-studio button,.bx-studio select,.bx-studio input{border:1px solid var(--border-strong,#414750);background:var(--surface-2,#12151a);border-radius:7px;padding:7px 9px;font-size:13px;line-height:1.3}
+  .bx-studio button{cursor:pointer}
+  .bx-studio button:disabled{opacity:.4;cursor:default}
+  .bx-studio .bx-editor{display:grid;grid-template-columns:minmax(140px,.9fr) minmax(205px,1.55fr) minmax(145px,.95fr);border:1px solid var(--border,#343942);border-radius:12px;overflow:hidden}
+  .bx-studio .bx-layers,.bx-studio .bx-inspector,.bx-studio .bx-stage{min-width:0;padding:13px}
+  .bx-studio .bx-layers{border-right:1px solid var(--border,#343942)}
+  .bx-studio .bx-inspector{border-left:1px solid var(--border,#343942)}
+  .bx-studio .bx-caption{font:600 12px var(--font-mono,monospace);margin-bottom:12px}
+  .bx-studio .bx-caption span{color:var(--muted,#a3a8b0);font-weight:400}
+  .bx-studio .bx-layer-list{display:grid;gap:6px;max-height:240px;overflow:auto}
+  .bx-studio .bx-layer-list button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 8px}
+  .bx-studio .bx-layer-list button span:first-child{font:600 12px var(--font-mono,monospace);color:var(--muted,#a3a8b0);width:19px;flex:none}
+  .bx-studio .bx-layer-list button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bx-studio .bx-layer-list button[aria-pressed=true]{border-color:var(--bx-accent);background:color-mix(in srgb,var(--bx-accent) 12%,var(--surface,#15181d));color:var(--text,inherit)}
+  .bx-studio .bx-add{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .bx-studio .bx-add select{flex:1;max-width:100%}
+  .bx-studio .bx-add button{background:var(--bx-accent);color:var(--bx-on);border-color:transparent;font-weight:700}
+  .bx-studio .bx-stage{background-image:radial-gradient(#80808038 1px,transparent 1px);background-size:14px 14px}
+  .bx-studio .bx-canvas{display:flex;justify-content:center;align-items:flex-start;max-height:390px;overflow:auto;padding:3px 3px 8px}
+  .bx-studio .bx-screen{position:relative;display:flex;flex-direction:column;gap:10px;width:min(220px,100%);min-height:265px;padding:31px 14px 17px;border:5px solid #343843;border-radius:24px;background:#f6f5ef;color:#262733;box-shadow:0 7px 18px #0003;overflow-wrap:anywhere}
+  .bx-studio .bx-screen:before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:5px;border-radius:8px;background:#343843}
+  .bx-studio .bx-screen button{display:block;width:100%;border:1px solid transparent;border-radius:7px;padding:9px 10px;text-align:left;font-family:system-ui,sans-serif;font-size:14px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;background:transparent;color:#262733}
+  .bx-studio .bx-screen button[data-type=Text]{font-size:17px;font-weight:700;padding:5px 2px}
+  .bx-studio .bx-screen button[data-type=Card]{background:#e6e4dc;padding:13px 10px;border-color:#d5d2c8}
+  .bx-studio .bx-screen button[data-color=accent]{color:#395400}
+  .bx-studio .bx-screen button[data-color=muted]{color:#62616a}
+  .bx-studio .bx-screen button[data-type=Button]{background:#262733;color:white;text-align:center;font-weight:700}
+  .bx-studio .bx-screen button[data-type=Button][data-color=accent]{background:#c6f432;color:#182000}
+  .bx-studio .bx-screen button[data-type=Button][data-color=muted]{background:#62616a;color:white}
+  .bx-studio .bx-screen button[aria-pressed=true]{outline:2px solid #6680d8;outline-offset:2px}
+  .bx-studio .bx-inspector label{display:grid;gap:5px;font-size:12px;color:var(--muted,#a3a8b0);margin-bottom:11px}
+  .bx-studio .bx-inspector input,.bx-studio .bx-inspector select{width:100%;color:var(--text,inherit)}
+  .bx-studio .bx-move{justify-content:flex-start;flex-wrap:wrap;gap:5px}
+  .bx-studio .bx-codehead{margin-top:14px;font:600 12px var(--font-mono,monospace)}
+  .bx-studio pre{margin:7px 0 0;padding:12px;border-radius:8px;background:#191c28;color:#c5b9ff;overflow:auto;font:12px/1.5 var(--font-mono,monospace);max-height:170px;white-space:pre-wrap;overflow-wrap:anywhere}
+  @media(max-width:720px){
+    .bx-studio{padding:12px}
+    .bx-studio .bx-editor{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+    .bx-studio .bx-stage{grid-column:2;grid-row:1 / 3;border-left:1px solid var(--border,#343942)}
+    .bx-studio .bx-layers{border-right:0}
+    .bx-studio .bx-inspector{border-left:0;border-top:1px solid var(--border,#343942)}
+    .bx-studio .bx-layers,.bx-studio .bx-inspector,.bx-studio .bx-stage{padding:9px}
+    .bx-studio .bx-screen{border-width:3px;border-radius:17px;padding:26px 8px 12px;min-height:220px}
+    .bx-studio .bx-screen button{font-size:12px;padding:7px 5px}
+    .bx-studio .bx-screen button[data-type=Text]{font-size:14px}
+  }
+  @media(max-width:540px){
+    .bx-studio .bx-editor{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .bx-studio .bx-stage{grid-column:1 / -1;grid-row:1;border-left:0;border-bottom:1px solid var(--border,#343942)}
+    .bx-studio .bx-layers{grid-column:1;grid-row:2}
+    .bx-studio .bx-inspector{grid-column:2;grid-row:2;border-top:0;border-left:1px solid var(--border,#343942)}
+    .bx-studio .bx-screen{width:min(200px,100%);min-height:235px;padding:28px 12px 14px}
+    .bx-studio .bx-screen button{padding:8px}
+    .bx-studio .bx-add select{width:100%;flex-basis:100%}
+  }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-builder-demo]').forEach(root=>{
@@ -37,42 +93,52 @@
     const initial=():Item[]=>[{type:'Text',content:'Project overview',color:'ink'},{type:'Card',content:'Your workspace',color:'muted'},{type:'Button',content:'Continue',color:'accent'}];
     let items=initial(), selected=0;
     const q=<T extends Element>(s:string)=>root.querySelector<T>(s)!;
-    const layers=q<HTMLElement>('[data-layers]'), canvas=q<HTMLElement>('[data-canvas]'), content=q<HTMLInputElement>('[data-content]'), color=q<HTMLSelectElement>('[data-color]'), target=q<HTMLSelectElement>('[data-target]'), code=q<HTMLElement>('[data-code]');
+    const layers=q<HTMLElement>('[data-layers]'), canvas=q<HTMLElement>('[data-canvas]'), scroll=q<HTMLElement>('[data-canvas-scroll]'), content=q<HTMLInputElement>('[data-content]'), color=q<HTMLSelectElement>('[data-color]'), target=q<HTMLSelectElement>('[data-target]'), code=q<HTMLElement>('[data-code]');
     const up=q<HTMLButtonElement>('[data-up]'), down=q<HTMLButtonElement>('[data-down]'), remove=q<HTMLButtonElement>('[data-remove]');
     function generate(){
       const native=target.value==='React Native';
       const escape=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/{/g,'&#123;').replace(/}/g,'&#125;');
-      const accent=getComputedStyle(root).getPropertyValue('--demo-accent').trim();
-      const palette:Record<string,string>={ink:'#262733',accent:accent||'#6750d3',muted:'#686575'};
       const lines=items.map(i=>{
-        const ink=palette[i.color]||palette.ink;
+        const ink=({ink:'#262733',accent:'#395400',muted:'#62616a'} as Record<string,string>)[i.color];
+        const bg=({ink:'#262733',accent:'#c6f432',muted:'#62616a'} as Record<string,string>)[i.color];
+        const on=i.color==='accent'?'#182000':'#ffffff';
         const label=escape(i.content);
         if(native){
-          if(i.type==='Text')return '  <Text style={{ color: "'+ink+'" }}>'+label+'</Text>';
-          if(i.type==='Button')return '  <Pressable style={{ backgroundColor: "'+ink+'", padding: 10 }}>\n    <Text style={{ color: "#ffffff" }}>'+label+'</Text>\n  </Pressable>';
-          return '  <View style={{ backgroundColor: "#e7e2f2", padding: 12 }}>\n    <Text style={{ color: "'+ink+'" }}>'+label+'</Text>\n  </View>';
+          if(i.type==='Text')return '  <Text style={{ color: "'+ink+'", fontSize: 17, fontWeight: "700", padding: 5 }}>'+label+'</Text>';
+          if(i.type==='Button')return '  <Pressable style={{ backgroundColor: "'+bg+'", borderRadius: 7, padding: 10 }}>\n    <Text style={{ color: "'+on+'", textAlign: "center", fontWeight: "700" }}>'+label+'</Text>\n  </Pressable>';
+          return '  <View style={{ backgroundColor: "#e6e4dc", borderRadius: 7, padding: 13 }}>\n    <Text style={{ color: "'+ink+'" }}>'+label+'</Text>\n  </View>';
         }
-        const tag=i.type==='Text'?'span':i.type==='Button'?'button':'div';
-        return '  <'+tag+' style={{ color: "'+ink+'" }}>'+label+'</'+tag+'>';
+        const tag=i.type==='Text'?'div':i.type==='Button'?'button':'div';
+        const style=i.type==='Text'?'color: "'+ink+'", fontSize: 17, fontWeight: 700, padding: 5':i.type==='Button'?'backgroundColor: "'+bg+'", color: "'+on+'", borderRadius: 7, padding: 10, textAlign: "center", fontWeight: 700':'backgroundColor: "#e6e4dc", color: "'+ink+'", borderRadius: 7, padding: 13';
+        return '  <'+tag+' style={{ '+style+' }}>'+label+'</'+tag+'>';
       });
       const imports=native?'import { View, Text, Pressable } from "react-native";':'import React from "react";';
-      code.textContent=imports+'\n\n'+(native?'<View>':'<div>')+'\n'+lines.join('\n')+'\n'+(native?'</View>':'</div>');
+      code.textContent=imports+'\n\nexport default function Screen() {\n  return (\n'+(native?'  <View style={{ gap: 10 }}>':'  <div style={{ display: "grid", gap: 10 }}>')+'\n'+lines.join('\n')+'\n'+(native?'  </View>':'  </div>')+'\n  );\n}';
     }
-    function render(){
+    function render(reveal=false){
       layers.replaceChildren();canvas.replaceChildren();
       items.forEach((item,index)=>{
-        const layer=document.createElement('button');layer.textContent=item.type+' · '+item.content;layer.setAttribute('aria-pressed',String(index===selected));layer.addEventListener('click',()=>{selected=index;render();});layers.append(layer);
-        const node=document.createElement('button');node.textContent=item.content||'Empty';node.dataset.type=item.type;node.dataset.color=item.color;node.setAttribute('aria-pressed',String(index===selected));node.addEventListener('click',()=>{selected=index;render();});canvas.append(node);
+        const layer=document.createElement('button');
+        const icon=document.createElement('span');icon.textContent=({Text:'T',Card:'□',Button:'▣'} as Record<string,string>)[item.type];
+        const name=document.createElement('span');name.textContent=item.content||'Untitled '+item.type;
+        layer.append(icon,name);layer.setAttribute('aria-label',item.type+' '+name.textContent);layer.setAttribute('aria-pressed',String(index===selected));
+        layer.addEventListener('click',()=>{selected=index;render(true);});layers.append(layer);
+        const node=document.createElement('button');node.textContent=item.content||'Untitled '+item.type;node.dataset.type=item.type;node.dataset.color=item.color;node.setAttribute('aria-pressed',String(index===selected));node.addEventListener('click',()=>{selected=index;render(true);});canvas.append(node);
       });
-      const item=items[selected];content.value=item?.content||'';color.value=item?.color||'ink';content.disabled=color.disabled=!item;up.disabled=selected<=0;down.disabled=selected>=items.length-1;remove.disabled=!item;generate();
+      const item=items[selected];content.value=item?.content||'';color.value=item?.color||'ink';content.disabled=color.disabled=!item;up.disabled=!item||selected<=0;down.disabled=!item||selected>=items.length-1;remove.disabled=!item;
+      generate();
+      if(reveal){const layer=layers.children[selected] as HTMLElement|undefined;const node=canvas.children[selected] as HTMLElement|undefined;
+        if(layer)layers.scrollTop=Math.max(0,layer.offsetTop-layers.offsetTop-layers.clientHeight+layer.offsetHeight+8);
+        if(node){const a=node.getBoundingClientRect(),b=scroll.getBoundingClientRect();if(a.bottom>b.bottom)scroll.scrollTop+=a.bottom-b.bottom+12;else if(a.top<b.top)scroll.scrollTop-=b.top-a.top+12;}
+      }
     }
-    content.addEventListener('input',()=>{if(items[selected]){items[selected].content=content.value;const layer=layers.children[selected];if(layer)layer.textContent=items[selected].type+' · '+content.value;const node=canvas.children[selected];if(node)node.textContent=content.value;generate();}});
-    color.addEventListener('change',()=>{if(items[selected]){items[selected].color=color.value;render();}});
-    q('[data-add]').addEventListener('click',()=>{const type=q<HTMLSelectElement>('[data-add-type]').value;items.push({type,content:'New '+type,color:'ink'});selected=items.length-1;render();});
-    function move(delta:number){const to=selected+delta;if(to<0||to>=items.length)return;[items[selected],items[to]]=[items[to],items[selected]];selected=to;render();}
+    content.addEventListener('input',()=>{if(items[selected]){items[selected].content=content.value;const layer=layers.children[selected];const name=content.value||'Untitled '+items[selected].type;if(layer?.lastElementChild)layer.lastElementChild.textContent=name;layer?.setAttribute('aria-label',items[selected].type+' '+name);const node=canvas.children[selected];if(node)node.textContent=name;generate();}});
+    color.addEventListener('change',()=>{if(items[selected]){items[selected].color=color.value;render(true);}});
+    q('[data-add]').addEventListener('click',()=>{const type=q<HTMLSelectElement>('[data-add-type]').value;items.push({type,content:'New '+type,color:'ink'});selected=items.length-1;render(true);});
+    function move(delta:number){const to=selected+delta;if(to<0||to>=items.length)return;[items[selected],items[to]]=[items[to],items[selected]];selected=to;render(true);}
     up.addEventListener('click',()=>move(-1));down.addEventListener('click',()=>move(1));
-    remove.addEventListener('click',()=>{items.splice(selected,1);selected=Math.max(0,Math.min(selected,items.length-1));render();});
-    q('[data-reset]').addEventListener('click',()=>{items=initial();selected=0;render();});
+    remove.addEventListener('click',()=>{if(!items[selected])return;items.splice(selected,1);selected=Math.max(0,Math.min(selected,items.length-1));render(true);});
+    q('[data-reset]').addEventListener('click',()=>{items=initial();selected=0;target.value='React Native';q<HTMLSelectElement>('[data-add-type]').value='Text';scroll.scrollTop=layers.scrollTop=0;render();});
     target.addEventListener('change',generate);render();
   });
 </script>

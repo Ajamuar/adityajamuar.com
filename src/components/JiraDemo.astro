@@ -1,26 +1,45 @@
 ---
-import { highlights } from '../data/site';
-const issues = [...highlights].sort((a,b)=>Number(b.org.toLowerCase()==='atlassian')-Number(a.org.toLowerCase()==='atlassian')).map((item, index) => ({ ...item, key: 'JIRA-' + (104 + index) }));
+import { highlights, releases } from '../data/site';
+const jira = releases.find(r => r.company === 'Atlassian')!;
+const reliability = highlights.find(h => h.org === 'atlassian' && h.area === 'reliability')!;
+const issues = [
+  { title: 'Migrate Issue View to Relay', body: jira.items[2].replace(' and Issue Layout modernization', ''), area: 'Frontend', type: 'Story' },
+  { title: 'Modernize Issue Layout', body: 'Led Issue Layout modernization as part of the Jira Issue View migration.', area: 'Interface', type: 'Story' },
+  { title: 'Improve incident detection', body: jira.items[1] + ' ' + reliability.body, area: 'Reliability', type: 'Task' },
+  { title: 'Transfer team ownership', body: jira.items[0], area: 'Ownership', type: 'Task' },
+  { title: 'Run engagement experiments', body: jira.items[3], area: 'Experimentation', type: 'Story' },
+  { title: 'Set cross-team coding standards', body: jira.items[4], area: 'Engineering', type: 'Task' },
+].map((issue, i) => ({ ...issue, key: 'JV-' + (104 + i), lane: i % 3 }));
 const columns = ['To do', 'In progress', 'Done'];
 ---
 <section class="jira-demo" aria-label="Interactive Jira-inspired achievement board">
-  <div class="jd-bar"><span class="jd-logo" aria-hidden="true">◆</span><strong>Jira</strong><span class="jd-divider"></span><span>Engineering</span><span class="jd-badge">Demo board</span></div>
+  <div class="jd-bar"><span class="jd-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="white"/><path d="M12 8 16 12 12 16 8 12Z" fill="#155bd5"/></svg></span><strong>Jira</strong><span class="jd-divider"></span><span>Issue View</span><span class="jd-badge">Simulation</span></div>
   <div class="jd-content">
-    <div class="jd-heading"><div><small>PROJECT / SOFTWARE</small><h3>Engineering board</h3></div><span class="jd-count">{issues.length} issues</span></div>
-    <p class="jd-hint">Drag an issue or open it to change status. On small screens, swipe the board to see more.</p>
-    <div class="jd-board">
+    <div class="jd-heading"><div><small>PROJECT / ISSUE VIEW</small><h3>Engineering board</h3></div><span class="jd-count">{issues.length} issues</span></div>
+    <p class="jd-hint">Explore completed work in simulated lanes. Open a card to move it, or drag it between lanes.</p>
+    <div class="jd-board" tabindex="0" aria-label="Board lanes, scroll horizontally on small screens">
       {columns.map((col, c) => <div class="jd-col" data-col={c}>
         <h4><i class={'jd-dot dot-' + c}></i>{col} <span class="jd-num"></span></h4>
-        {issues.map((issue, i) => (i % 3 === c) && <button type="button" class="jd-card" draggable="true" data-issue={i} data-detail={JSON.stringify(issue)}>
-          <span class="jd-card-title">{issue.title}</span><span class="jd-meta"><span>▣ {issue.key}</span><span class="jd-avatar">AJ</span></span>
+        {issues.map((issue, i) => issue.lane === c && <button type="button" class="jd-card" draggable="true" data-issue={i} data-detail={JSON.stringify(issue)}>
+          <span class="jd-card-title">{issue.title}</span><span class="jd-meta"><span><i class={'jd-type ' + (issue.type === 'Task' ? 'task' : '')} aria-hidden="true">{issue.type === 'Task' ? '✓' : '▤'}</i> {issue.key}</span><span class="jd-avatar" title="Aditya Jamuar">AJ</span></span>
         </button>)}
       </div>)}
     </div>
+    <div class="jd-foot"><span>Illustrative workflow · Atlassian accomplishments</span><button class="jd-reset" type="button">Reset board</button></div>
   </div>
-  <dialog class="jd-dialog">
-    <div class="jd-dialog-top"><span class="jd-key"></span><button type="button" class="jd-close" aria-label="Close issue">×</button></div>
-    <h3 class="jd-title"></h3><p class="jd-body"></p><p class="jd-info"></p>
-    <label>Status <select class="jd-status">{columns.map((col, i) => <option value={i}>{col}</option>)}</select></label>
+  <dialog class="jd-dialog" aria-label="Issue details">
+    <div class="jd-dialog-top"><span>Issue View <span aria-hidden="true"> / </span><b class="jd-key"></b></span><button type="button" class="jd-close" aria-label="Close issue">×</button></div>
+    <h3 class="jd-title"></h3>
+    <div class="jd-detail-grid">
+      <div><h4>Description</h4><p class="jd-body"></p></div>
+      <div class="jd-fields">
+        <h4>Details</h4>
+        <div class="jd-field"><span>Type</span><strong class="jd-kind"></strong></div>
+        <div class="jd-field"><span>Area</span><strong class="jd-area"></strong></div>
+        <div class="jd-field"><span>Owner</span><strong>Aditya Jamuar</strong></div>
+        <label class="jd-field"><span>Demo status</span><select class="jd-status">{columns.map((col, i) => <option value={i}>{col}</option>)}</select></label>
+      </div>
+    </div>
   </dialog>
   <span class="jd-live" role="status" aria-live="polite"></span>
 </section>
@@ -30,13 +49,21 @@ const columns = ['To do', 'In progress', 'Done'];
     const status = root.querySelector<HTMLSelectElement>('.jd-status')!;
     const cols = [...root.querySelectorAll<HTMLElement>('.jd-col')];
     const cards = [...root.querySelectorAll<HTMLButtonElement>('.jd-card')];
+    const live = root.querySelector('.jd-live')!;
+    const names = ['To do','In progress','Done'];
     let active: HTMLButtonElement | null = null;
     let dragged: HTMLButtonElement | null = null;
     const refresh = () => cols.forEach(col => col.querySelector('.jd-num')!.textContent = String(col.querySelectorAll('.jd-card').length));
     const move = (card: HTMLButtonElement, index: number) => {
+      if (!cols[index] || card.parentElement === cols[index]) return;
       cols[index].append(card);
       refresh();
-      root.querySelector('.jd-live')!.textContent = 'Issue moved to ' + ['To do','In progress','Done'][index];
+      live.textContent = card.querySelector('.jd-card-title')!.textContent + ' moved to ' + names[index];
+    };
+    const clearDrag = () => {
+      dragged?.classList.remove('jd-dragging');
+      dragged = null;
+      cols.forEach(c => c.classList.remove('jd-over'));
     };
     cards.forEach(card => {
       card.addEventListener('click', () => {
@@ -45,39 +72,75 @@ const columns = ['To do', 'In progress', 'Done'];
         root.querySelector('.jd-key')!.textContent = detail.key;
         root.querySelector('.jd-title')!.textContent = detail.title;
         root.querySelector('.jd-body')!.textContent = detail.body;
-        root.querySelector('.jd-info')!.textContent = 'Aditya Jamuar  ·  '+detail.org+'  /  '+detail.area;
+        root.querySelector('.jd-kind')!.textContent = detail.type;
+        root.querySelector('.jd-area')!.textContent = detail.area;
         status.value = card.parentElement!.dataset.col!;
         dialog.showModal();
       });
-      card.addEventListener('dragstart', e => { dragged = card; e.dataTransfer?.setData('text/plain', card.dataset.issue!); });
-      card.addEventListener('dragend', () => { dragged = null; cols.forEach(c => c.classList.remove('jd-over')); });
+      card.addEventListener('dragstart', e => {
+        dragged = card;
+        card.classList.add('jd-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', card.dataset.issue!);
+        }
+      });
+      card.addEventListener('dragend', clearDrag);
     });
     cols.forEach((col, index) => {
-      col.addEventListener('dragover', e => { if (dragged) { e.preventDefault(); col.classList.add('jd-over'); } });
-      col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget as Node)) col.classList.remove('jd-over'); });
-      col.addEventListener('drop', e => { e.preventDefault(); if (dragged) move(dragged, index); col.classList.remove('jd-over'); });
+      col.addEventListener('dragover', e => {
+        if (!dragged) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        cols.forEach(c => c.classList.toggle('jd-over', c === col));
+      });
+      col.addEventListener('dragleave', e => {
+        if (!(e.relatedTarget instanceof Node) || !col.contains(e.relatedTarget)) col.classList.remove('jd-over');
+      });
+      col.addEventListener('drop', e => {
+        if (!dragged) return;
+        e.preventDefault();
+        move(dragged, index);
+        clearDrag();
+      });
     });
     status.addEventListener('change', () => { if (active) move(active, Number(status.value)); });
     root.querySelector('.jd-close')!.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => active?.focus());
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => { active?.focus(); active = null; });
+    root.querySelector('.jd-reset')!.addEventListener('click', () => {
+      cards.forEach(card => cols[JSON.parse(card.dataset.detail!).lane].append(card));
+      refresh();
+      live.textContent = 'Board reset to its initial simulated lanes';
+    });
     refresh();
   });
 </script>
 <style>
-.jd-info{font:13px var(--font-mono);margin:14px 0 20px;color:#44546f}
-  .jira-demo{background:#f5f7fb;color:#24334b;border:1px solid #d4dce9;border-radius:14px;overflow:hidden;font-family:system-ui,sans-serif;position:relative}
-  .jd-bar{height:47px;background:#fff;border-bottom:1px solid #dce3ed;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:13px}
-  .jd-logo{display:grid;place-items:center;background:#155bd5;color:white;width:27px;height:27px;border-radius:7px;font-size:19px}
-  .jd-divider{height:19px;border-left:1px solid #d4dce9}.jd-badge,.jd-count{background:#e6edfa;color:#365783;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650}.jd-badge{margin-left:auto}
-  .jd-content{padding:19px}.jd-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.jd-heading small{letter-spacing:.12em;font-size:10px;color:#536989;font-weight:700}
-  .jd-heading h3,.jd-title{font-size:clamp(20px,3vw,27px);margin:3px 0 0;letter-spacing:-.04em;color:#182b48}
-  .jd-hint{font-size:12px;color:#52647e;margin:5px 0 15px}
+  .jira-demo{background:#f5f7fb;color:#24334b;border:1px solid #cbd5e5;border-radius:14px;overflow:hidden;font-family:system-ui,sans-serif;position:relative;color-scheme:light}
+  .jd-bar{height:47px;background:#fff;border-bottom:1px solid #dce3ed;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:14px}
+  .jd-logo{display:grid;place-items:center;background:#155bd5;color:white;width:27px;height:27px;border-radius:7px}.jd-logo svg{width:19px;height:19px}
+  .jd-divider{height:19px;border-left:1px solid #c3cddd}.jd-badge,.jd-count{background:#e0e9fa;color:#294b80;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:650;white-space:nowrap}.jd-badge{margin-left:auto}
+  .jd-content{padding:20px}.jd-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.jd-heading small{letter-spacing:.12em;font-size:10px;color:#465d7f;font-weight:700}
+  .jd-heading h3,.jd-title{font-size:clamp(22px,3vw,29px);margin:3px 0 0;letter-spacing:-.04em;color:#182b48;line-height:1.18}
+  .jd-hint{font-size:14px;line-height:1.45;color:#465974;margin:7px 0 16px}
   .jd-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .jd-col{background:#e9edf5;border:1px solid transparent;border-radius:9px;padding:9px;min-height:175px}.jd-over{border-color:#2563eb;background:#dce8ff}
-  .jd-col h4{display:flex;align-items:center;gap:6px;font-size:12px;margin:0 0 9px;color:#344661}.jd-dot{width:8px;height:8px;border-radius:50%;background:#8494aa}.dot-1{background:#377df0}.dot-2{background:#239a73}.jd-num{margin-left:auto;color:#52647e;font-size:11px}
-  .jd-card{width:100%;text-align:left;display:block;border:1px solid #d5deeb;background:#fff;color:#20324b;border-radius:7px;padding:10px;margin:0 0 7px;box-shadow:0 2px 3px #263b5410;cursor:grab;font:inherit}
-  .jd-card:hover{border-color:#4980d5}.jd-card:focus-visible,.jd-close:focus-visible,.jd-status:focus-visible{outline:3px solid #377df0;outline-offset:2px}
-  .jd-card-title{display:block;font-weight:650;font-size:13px;line-height:1.35}.jd-meta{margin-top:11px;display:flex;align-items:center;justify-content:space-between;gap:3px;color:#566b88;font-size:10px;font-weight:600}.jd-avatar{background:#dbe8ff;color:#2456a4;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:9px}
-  .jd-dialog{border:1px solid #cdd8e8;border-radius:14px;padding:22px;width:min(420px,85%);background:#fff;color:#24334b;box-shadow:0 18px 60px #14254240}.jd-dialog::backdrop{background:#15274466}.jd-dialog-top{display:flex;justify-content:space-between;align-items:center;color:#52647e;font-size:12px;font-weight:700}.jd-close{border:0;background:#edf2fa;border-radius:8px;font-size:22px;color:#334760;cursor:pointer}.jd-body{font-size:14px;line-height:1.55}.jd-dialog label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650}.jd-status{padding:7px;border:1px solid #c8d5e6;border-radius:6px;background:white;color:#24334b}.jd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  @media(max-width:520px){.jd-content{padding:10px}.jd-board{grid-template-columns:repeat(3,minmax(155px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:7px}.jd-col{padding:8px;scroll-snap-align:start}.jd-card{padding:9px}.jd-card-title{font-size:12px}.jd-bar{padding:0 10px}}
+  .jd-col{background:#e8edf5;border:1px solid transparent;border-radius:10px;padding:10px;min-height:175px}.jd-over{border-color:#2563eb;background:#dce8ff}
+  .jd-col h4{display:flex;align-items:center;gap:7px;font-size:14px;margin:0 0 11px;color:#344661}.jd-dot{width:9px;height:9px;border-radius:50%;background:#687c98}.dot-1{background:#2563eb}.dot-2{background:#16805e}.jd-num{margin-left:auto;color:#465974;font-size:12px}
+  .jd-card{width:100%;text-align:left;display:block;border:1px solid #ced8e7;background:#fff;color:#20324b;border-radius:8px;padding:11px;margin:0 0 8px;box-shadow:0 2px 4px #263b5410;cursor:grab;font:inherit}
+  .jd-card:hover{border-color:#4980d5}.jd-dragging{opacity:.55}
+  .jd-card-title{display:block;font-weight:650;font-size:15px;line-height:1.35}.jd-meta{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:4px;color:#465c7b;font-size:12px;font-weight:600}.jd-type{display:inline-grid;place-items:center;background:#27805a;color:white;border-radius:3px;width:15px;height:15px;font-style:normal;font-size:11px}.jd-type.task{background:#2366ce}.jd-avatar{background:#dbe8ff;color:#2456a4;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:10px}
+  .jd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:#465974}.jd-reset{border:0;background:none;color:#2459ad;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap;padding:6px}
+  .jd-dialog{border:1px solid #cdd8e8;border-radius:15px;padding:22px;width:min(560px,calc(100% - 30px));max-height:85vh;overflow:auto;background:#fff;color:#24334b;box-shadow:0 18px 60px #14254240;color-scheme:light}
+  .jd-dialog::backdrop{background:#15274477}.jd-dialog-top{display:flex;justify-content:space-between;align-items:center;color:#465974;font-size:13px;font-weight:600;margin-bottom:12px}.jd-key{color:#2356a7}
+  .jd-close{border:0;background:#edf2fa;border-radius:8px;font-size:23px;color:#334760;cursor:pointer;width:34px;height:34px}
+  .jd-detail-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:20px}.jd-detail-grid h4{font-size:14px;color:#344661;margin:0 0 9px}.jd-body{font-size:15px;line-height:1.55;margin:0}
+  .jd-fields{border-left:1px solid #dbe3ee;padding-left:16px}.jd-field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:12px}.jd-field span{color:#52647e}.jd-field strong{font-weight:600;text-align:right}
+  .jd-status{padding:6px;border:1px solid #aebdd2;border-radius:6px;background:white;color:#24334b;font:inherit;min-width:0}
+  .jira-demo :focus-visible{outline:3px solid #2563eb;outline-offset:2px}.jd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(max-width:600px){.jd-content{padding:12px}.jd-board{grid-template-columns:repeat(3,minmax(190px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 9px}.jd-col{padding:8px;scroll-snap-align:start}.jd-card{padding:9px}.jd-bar{padding:0 10px}.jd-detail-grid{grid-template-columns:1fr;gap:14px}.jd-fields{border-left:0;border-top:1px solid #dbe3ee;padding:12px 0 0}.jd-foot{align-items:flex-start}}
 </style>

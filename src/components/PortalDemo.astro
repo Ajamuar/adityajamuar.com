@@ -1,5 +1,5 @@
 <section class="portal-demo" data-portal-demo aria-label="Interactive energy portal release simulator">
-  <div class="pd-top"><span><i></i> Portal studio <b>/</b> Energy dashboard</span><span class="pd-status" data-status>Draft ready</span></div>
+  <div class="pd-top"><span><i></i> Portal studio</span><span class="pd-status" data-status>Draft ready</span></div>
   <div class="pd-body">
     <div class="pd-preview">
       <div class="pd-brand"><span class="pd-mark">✳</span> Solstice <small>ENERGY</small><span class="pd-avatar">SE</span></div>
@@ -22,11 +22,11 @@
       <div class="pd-kicker">RELEASE CONTROL</div>
       <h3>Version workspace</h3>
       <div class="pd-rev"><span data-live>● Live v1</span><span data-draft>○ Draft v2</span></div>
-      <label class="pd-edit">Draft title <input data-edit value="Generation overview" maxlength="34" /></label>
+      <label class="pd-edit"><span data-edit-label>Draft title</span> <input data-edit value="Generation overview" maxlength="34" /></label>
       <div class="pd-diff"><small>CONFIGURATION DIFF</small><div data-diff></div></div>
       <div class="pd-actions"><button type="button" data-preview-release>Preview</button><button type="button" data-publish>Publish draft</button><button type="button" data-break>Break production</button><button type="button" data-rollback>Roll back</button></div>
       <div class="pd-history" data-history>History · v1 current</div>
-      <p data-log aria-live="polite">Draft changes are ready for review.</p>
+      <p data-log aria-live="polite">Edit the title or preview the draft, then publish it.</p>
       <button class="pd-reset" type="button" data-reset>↺ Reset simulation</button>
     </div>
   </div>
@@ -43,6 +43,20 @@
 .pd-content h3,.pd-diff{overflow-wrap:anywhere}
 .pd-body{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 @media(max-width:720px){.pd-body{grid-template-columns:minmax(0,1fr)}}
+
+.pd-actions button[hidden]{display:none}
+.pd-controls .pd-actions button,.pd-controls .pd-reset{font-size:14px;min-height:42px;padding:9px 14px}
+.pd-controls .pd-reset{padding-inline:0;color:#c3d8ce}
+.pd-actions button[data-break]{color:#ffc3b7;background:#472622;border-color:#82453b}
+.pd-actions button[data-rollback]{background:var(--mint);color:#10271f}
+.pd-controls .pd-history,.pd-controls p,.pd-chart-head{font-size:14px}
+.pd-diff [data-diff]{font:13px/1.65 var(--font-mono);margin-top:5px}
+.pd-kicker,.pd-diff>small,.pd-brand small,.pd-axis{font-size:11px}
+.pd-status,.pd-metrics small,.pd-chart-head small{font-size:12px}
+.pd-preview{display:flex;flex-direction:column}.pd-content{flex:1}
+.pd-preview svg{height:clamp(95px,11vw,148px)}
+.pd-metrics{margin-block:16px 22px}
+@media(max-width:720px){.pd-preview svg{height:55px}.pd-metrics{margin-block:7px}.pd-brand{padding-block:7px}.pd-edit input{font-size:16px}.pd-controls .pd-actions button{flex:1;padding:9px 6px}.pd-top{flex-wrap:wrap}}
 </style>
 <script>
 document.querySelectorAll<HTMLElement>('[data-portal-demo]').forEach(root=>{
@@ -60,11 +74,18 @@ document.querySelectorAll<HTMLElement>('[data-portal-demo]').forEach(root=>{
   el('[data-title]').textContent=live===2||preview?title:'Energy overview';
   if(preview)el('[data-status]').textContent='Previewing v2';
   edit.disabled=published;
+  el('[data-edit-label]').textContent=published?'Live title':'Draft title';
+  btn('[data-preview-release]').hidden=published;
+  btn('[data-publish]').hidden=published;
+  btn('[data-break]').hidden=!published||broken;
+  btn('[data-rollback]').hidden=!published;
+  if(!published)el('[data-log]').textContent=preview?'Only you see this draft. Publish it to update the live dashboard.':'Edit the title or preview the draft, then publish it.';
   btn('[data-preview-release]').disabled=published;
   btn('[data-preview-release]').textContent=preview?'Show live':'Preview';
   el('[data-chart-title]').textContent=live===2||preview?'Solar generation':'Generation profile';
   el('[data-broken]').hidden=!broken;
   el('[data-diff]').innerHTML=published?'<div class="pd-plus">✓ v2 configuration deployed</div>':'<div class="pd-minus">− title: Energy overview</div><div class="pd-plus">+ title: Generation overview</div><div class="pd-plus">+ chart: Solar generation</div>';
+  if(broken)el('[data-diff]').textContent='Dashboard failed validation. v1 is available for recovery.';
   if(!published)el('[data-diff] .pd-plus').textContent='+ title: '+title;
   btn('[data-publish]').disabled=published||broken;
   btn('[data-break]').disabled=broken||!published;
@@ -72,10 +93,10 @@ document.querySelectorAll<HTMLElement>('[data-portal-demo]').forEach(root=>{
  };
  edit.oninput=()=>{preview=true;render()};
  btn('[data-preview-release]').onclick=()=>{preview=!preview;render()};
- btn('[data-publish]').onclick=()=>{preview=false;live=2;published=true;el('[data-log]').textContent='v2 published successfully. Previous version retained.';render()};
- btn('[data-break]').onclick=()=>{broken=true;el('[data-log]').textContent='Production configuration failed. Roll back to v1.';render()};
- btn('[data-rollback]').onclick=()=>{live=1;broken=false;published=false;el('[data-log]').textContent='v1 restored. Draft remains available.';render()};
- btn('[data-reset]').onclick=()=>{preview=false;edit.value='Generation overview';live=1;broken=false;published=false;el('[data-log]').textContent='Draft changes are ready for review.';render()};
+ btn('[data-publish]').onclick=()=>{preview=false;live=2;published=true;el('[data-log]').textContent='Try breaking the published dashboard, then roll back to v1.';render()};
+ btn('[data-break]').onclick=()=>{broken=true;el('[data-log]').textContent='The live dashboard is down. Roll back to restore v1.';render()};
+ btn('[data-rollback]').onclick=()=>{live=1;broken=false;published=false;render();el('[data-log]').textContent='v1 restored. Your draft is still available.'};
+ btn('[data-reset]').onclick=()=>{preview=false;edit.value='Generation overview';live=1;broken=false;published=false;el('[data-log]').textContent='Edit the title or preview the draft, then publish it.';render()};
  render();
 });
 </script>

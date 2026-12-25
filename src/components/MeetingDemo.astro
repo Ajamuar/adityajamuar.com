@@ -43,9 +43,9 @@ const people = [
     <div class="md-lobby" hidden><strong>Meeting ended</strong><p>Join again to restart the simulation.</p><button type="button" data-action="join">Join meeting</button></div>
   </div>
   <div class="md-controls">
-    <button type="button" data-action="add">＋ Add participant</button>
-    <button type="button" data-action="network">◉ Network test</button>
-    <button type="button" data-action="share">▣ Share diagram</button>
+    <button type="button" data-action="add">+ Add participant</button>
+    <button type="button" data-action="network">Test connection</button>
+    <button type="button" data-action="share">Share diagram</button>
     <button type="button" data-action="leave" class="md-leave">Leave</button>
   </div>
   <div class="md-status" role="status" aria-live="polite"><i></i><span>Connection stable · 2 participants</span></div>
@@ -65,13 +65,17 @@ const people = [
     let timer: ReturnType<typeof setTimeout> | undefined;
     const render = () => {
       people.forEach((p,i) => p.hidden = !joined || i >= count);
+      stage.classList.toggle('unstable',testing);
+      root.querySelector<HTMLElement>('.md-live')!.textContent = joined ? 'Simulated call' : 'Offline';
       grid.hidden = !joined || sharing;
       share.hidden = !joined || !sharing;
       lobby.hidden = joined;
       buttons.forEach(b => { if(b.dataset.action !== 'join') b.disabled = !joined; });
-      root.querySelector<HTMLButtonElement>('[data-action="add"]')!.disabled = !joined || count >= people.length;
+      root.querySelector<HTMLButtonElement>('[data-action="add"]')!.disabled = !joined || sharing || count >= people.length;
       root.querySelector<HTMLButtonElement>('[data-action="network"]')!.disabled = !joined || testing;
-      shareButton.textContent = sharing ? '▣ Stop sharing' : '▣ Share diagram';
+      root.querySelector<HTMLElement>('[data-action="add"]')!.textContent=count>=people.length?'Call full (4/4)':'+ Add participant';
+      shareButton.setAttribute('aria-pressed',String(sharing));
+      shareButton.textContent = sharing ? 'Stop sharing' : 'Share diagram';
       status.classList.toggle('md-warning', testing);
       statusText.textContent = !joined ? 'Disconnected' : testing ? 'Poor network · switching media path…' : 'Connection stable · ' + count + ' participants';
     };
@@ -116,4 +120,16 @@ const people = [
   .md-warning i{background:#f7bd61}.md-share,.md-lobby{text-align:center;font-size:14px}.md-share svg{display:block;width:min(100%,440px);margin:5px auto 0}.md-lobby p{font-size:12px;color:#b4c5d5}
   @media(min-width:700px){.md-stage{min-height:205px}.md-person svg{max-height:180px}}
   @media(max-width:520px){.md-stage{padding:9px}.md-grid{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.md-controls{padding:9px;gap:5px}.md-controls button{font-size:11px;padding:7px}.md-mic{display:none}}
+
+.md-stage.unstable .md-person:not(:first-child) svg{opacity:.16}
+.md-stage.unstable .md-person:not(:first-child)::after{content:'Reconnecting…';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:white}
+.md-stage.unstable .md-share svg{opacity:.45}
+.md-status.md-warning{color:#ffce87}
+.md-top,.md-controls button,.md-lobby button,.md-lobby p,.md-status{font-size:14px}
+.md-controls button,.md-lobby button{min-height:42px;padding:9px 13px}
+.md-lobby p{margin:6px 0 14px}
+.md-live,.md-person span{font-size:13px}
+.md-controls button[aria-pressed=true],.md-lobby button{background:#8ce3cf;color:#10202e}
+.md-lobby button:hover{background:#c1f5e7}
+@media(max-width:620px){.md-controls{display:grid;grid-template-columns:1fr 1fr}.md-controls button{font-size:13px;padding:7px 3px}.md-controls .md-leave{margin:0}.md-live{font-size:11px}.md-status{font-size:13px}.md-stage.unstable .md-person:not(:first-child)::after{font-size:11px}}
 </style>
