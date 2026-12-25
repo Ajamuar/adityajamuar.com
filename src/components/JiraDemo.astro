@@ -1,0 +1,83 @@
+---
+import { highlights } from '../data/site';
+const issues = [...highlights].sort((a,b)=>Number(b.org.toLowerCase()==='atlassian')-Number(a.org.toLowerCase()==='atlassian')).map((item, index) => ({ ...item, key: 'JIRA-' + (104 + index) }));
+const columns = ['To do', 'In progress', 'Done'];
+---
+<section class="jira-demo" aria-label="Interactive Jira-inspired achievement board">
+  <div class="jd-bar"><span class="jd-logo" aria-hidden="true">◆</span><strong>Jira</strong><span class="jd-divider"></span><span>Engineering</span><span class="jd-badge">Demo board</span></div>
+  <div class="jd-content">
+    <div class="jd-heading"><div><small>PROJECT / SOFTWARE</small><h3>Engineering board</h3></div><span class="jd-count">{issues.length} issues</span></div>
+    <p class="jd-hint">Drag an issue or open it to change status. On small screens, swipe the board to see more.</p>
+    <div class="jd-board">
+      {columns.map((col, c) => <div class="jd-col" data-col={c}>
+        <h4><i class={'jd-dot dot-' + c}></i>{col} <span class="jd-num"></span></h4>
+        {issues.map((issue, i) => (i % 3 === c) && <button type="button" class="jd-card" draggable="true" data-issue={i} data-detail={JSON.stringify(issue)}>
+          <span class="jd-card-title">{issue.title}</span><span class="jd-meta"><span>▣ {issue.key}</span><span class="jd-avatar">AJ</span></span>
+        </button>)}
+      </div>)}
+    </div>
+  </div>
+  <dialog class="jd-dialog">
+    <div class="jd-dialog-top"><span class="jd-key"></span><button type="button" class="jd-close" aria-label="Close issue">×</button></div>
+    <h3 class="jd-title"></h3><p class="jd-body"></p><p class="jd-info"></p>
+    <label>Status <select class="jd-status">{columns.map((col, i) => <option value={i}>{col}</option>)}</select></label>
+  </dialog>
+  <span class="jd-live" role="status" aria-live="polite"></span>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.jira-demo').forEach(root => {
+    const dialog = root.querySelector<HTMLDialogElement>('.jd-dialog')!;
+    const status = root.querySelector<HTMLSelectElement>('.jd-status')!;
+    const cols = [...root.querySelectorAll<HTMLElement>('.jd-col')];
+    const cards = [...root.querySelectorAll<HTMLButtonElement>('.jd-card')];
+    let active: HTMLButtonElement | null = null;
+    let dragged: HTMLButtonElement | null = null;
+    const refresh = () => cols.forEach(col => col.querySelector('.jd-num')!.textContent = String(col.querySelectorAll('.jd-card').length));
+    const move = (card: HTMLButtonElement, index: number) => {
+      cols[index].append(card);
+      refresh();
+      root.querySelector('.jd-live')!.textContent = 'Issue moved to ' + ['To do','In progress','Done'][index];
+    };
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        active = card;
+        const detail = JSON.parse(card.dataset.detail || '{}');
+        root.querySelector('.jd-key')!.textContent = detail.key;
+        root.querySelector('.jd-title')!.textContent = detail.title;
+        root.querySelector('.jd-body')!.textContent = detail.body;
+        root.querySelector('.jd-info')!.textContent = 'Aditya Jamuar  ·  '+detail.org+'  /  '+detail.area;
+        status.value = card.parentElement!.dataset.col!;
+        dialog.showModal();
+      });
+      card.addEventListener('dragstart', e => { dragged = card; e.dataTransfer?.setData('text/plain', card.dataset.issue!); });
+      card.addEventListener('dragend', () => { dragged = null; cols.forEach(c => c.classList.remove('jd-over')); });
+    });
+    cols.forEach((col, index) => {
+      col.addEventListener('dragover', e => { if (dragged) { e.preventDefault(); col.classList.add('jd-over'); } });
+      col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget as Node)) col.classList.remove('jd-over'); });
+      col.addEventListener('drop', e => { e.preventDefault(); if (dragged) move(dragged, index); col.classList.remove('jd-over'); });
+    });
+    status.addEventListener('change', () => { if (active) move(active, Number(status.value)); });
+    root.querySelector('.jd-close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => active?.focus());
+    refresh();
+  });
+</script>
+<style>
+.jd-info{font:13px var(--font-mono);margin:14px 0 20px;color:#44546f}
+  .jira-demo{background:#f5f7fb;color:#24334b;border:1px solid #d4dce9;border-radius:14px;overflow:hidden;font-family:system-ui,sans-serif;position:relative}
+  .jd-bar{height:47px;background:#fff;border-bottom:1px solid #dce3ed;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:13px}
+  .jd-logo{display:grid;place-items:center;background:#155bd5;color:white;width:27px;height:27px;border-radius:7px;font-size:19px}
+  .jd-divider{height:19px;border-left:1px solid #d4dce9}.jd-badge,.jd-count{background:#e6edfa;color:#365783;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650}.jd-badge{margin-left:auto}
+  .jd-content{padding:19px}.jd-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.jd-heading small{letter-spacing:.12em;font-size:10px;color:#536989;font-weight:700}
+  .jd-heading h3,.jd-title{font-size:clamp(20px,3vw,27px);margin:3px 0 0;letter-spacing:-.04em;color:#182b48}
+  .jd-hint{font-size:12px;color:#52647e;margin:5px 0 15px}
+  .jd-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .jd-col{background:#e9edf5;border:1px solid transparent;border-radius:9px;padding:9px;min-height:175px}.jd-over{border-color:#2563eb;background:#dce8ff}
+  .jd-col h4{display:flex;align-items:center;gap:6px;font-size:12px;margin:0 0 9px;color:#344661}.jd-dot{width:8px;height:8px;border-radius:50%;background:#8494aa}.dot-1{background:#377df0}.dot-2{background:#239a73}.jd-num{margin-left:auto;color:#52647e;font-size:11px}
+  .jd-card{width:100%;text-align:left;display:block;border:1px solid #d5deeb;background:#fff;color:#20324b;border-radius:7px;padding:10px;margin:0 0 7px;box-shadow:0 2px 3px #263b5410;cursor:grab;font:inherit}
+  .jd-card:hover{border-color:#4980d5}.jd-card:focus-visible,.jd-close:focus-visible,.jd-status:focus-visible{outline:3px solid #377df0;outline-offset:2px}
+  .jd-card-title{display:block;font-weight:650;font-size:13px;line-height:1.35}.jd-meta{margin-top:11px;display:flex;align-items:center;justify-content:space-between;gap:3px;color:#566b88;font-size:10px;font-weight:600}.jd-avatar{background:#dbe8ff;color:#2456a4;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:9px}
+  .jd-dialog{border:1px solid #cdd8e8;border-radius:14px;padding:22px;width:min(420px,85%);background:#fff;color:#24334b;box-shadow:0 18px 60px #14254240}.jd-dialog::backdrop{background:#15274466}.jd-dialog-top{display:flex;justify-content:space-between;align-items:center;color:#52647e;font-size:12px;font-weight:700}.jd-close{border:0;background:#edf2fa;border-radius:8px;font-size:22px;color:#334760;cursor:pointer}.jd-body{font-size:14px;line-height:1.55}.jd-dialog label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650}.jd-status{padding:7px;border:1px solid #c8d5e6;border-radius:6px;background:white;color:#24334b}.jd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(max-width:520px){.jd-content{padding:10px}.jd-board{grid-template-columns:repeat(3,minmax(155px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:7px}.jd-col{padding:8px;scroll-snap-align:start}.jd-card{padding:9px}.jd-card-title{font-size:12px}.jd-bar{padding:0 10px}}
+</style>

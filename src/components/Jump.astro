@@ -1,0 +1,38 @@
+<button class="trigger" aria-label="Quick navigation" aria-haspopup="dialog">⌘ K</button>
+<dialog aria-label="Quick navigation">
+  <div><input type="search" aria-label="Find a section" placeholder="Jump to a project or section…" /><button class="close" aria-label="Close navigation">Esc</button></div>
+  {Object.entries({"demo-epilot":"epilot · Portal versioning","demo-jira":"Atlassian · Jira Issue View","demo-intuit":"Intuit · Video meetings","demo-nativebase":"NativeBase · Component studio","demo-builderx":"BuilderX · Design to code",ai:"Review an AI fix",highlights:"Career highlights",changelog:"Experience",lab:"ESP32 · Workbench",writing:"Talks",hello:"Contact Aditya"}).map(([id,label])=><a href={'#'+id}>{label}<span>↗</span></a>)}
+  <p hidden>No matching section</p>
+</dialog>
+<script>
+  const trigger=document.querySelector<HTMLButtonElement>('.trigger[aria-haspopup=dialog]')!;
+  const dialog=trigger.nextElementSibling as HTMLDialogElement;
+  const input=dialog.querySelector('input')!;
+  const links=Array.from(dialog.querySelectorAll('a'));
+  function show(){
+    if(document.querySelector('dialog[open]'))return;
+    input.value='';filter();dialog.showModal();input.focus();
+  }
+  function filter(){
+    links.forEach(a=>a.hidden=!a.textContent?.toLowerCase().includes(input.value.toLowerCase().trim()));
+    dialog.querySelector('p')!.hidden=links.some(a=>!a.hidden);
+  }
+  trigger.onclick=show;
+  dialog.querySelector('button')!.onclick=()=>dialog.close();
+  links.forEach(a=>a.onclick=()=>{dialog.close();if(a.hash===location.hash&&a.hash.startsWith('#demo-'))document.getElementById('playground')!.scrollIntoView()});
+  input.oninput=filter;
+  input.onkeydown=e=>{if(e.key==='Enter')links.find(a=>!a.hidden)?.click()};
+  document.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dialog.open?dialog.close():show()}
+  });
+</script>
+<style>
+  button{color:var(--text-soft);background:var(--surface);font:13px var(--font-mono);border:1px solid var(--border);border-radius:7px;padding:6px 9px;cursor:pointer}
+  dialog{width:min(92vw,490px);max-height:75dvh;padding:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:16px}
+  dialog::backdrop{background:#08121799;backdrop-filter:blur(5px)}
+  div{display:flex;gap:10px;border-bottom:1px solid var(--border);padding:10px 6px}
+  input{flex:1;min-width:0;background:none;color:inherit;font:inherit;border:0}
+  a:not([hidden]){display:flex;justify-content:space-between;color:inherit;text-decoration:none;padding:10px;border-radius:8px}
+  a:hover,a:focus{background:var(--accent-fill);color:var(--on-accent)}
+  p{padding:12px}
+</style>

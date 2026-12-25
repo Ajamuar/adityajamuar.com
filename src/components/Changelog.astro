@@ -1,6 +1,7 @@
 ---
 import { filters, releases } from "../data/site";
 
+const links: Record<string,string[]> = {epilot:["epilot"], Atlassian:["jira"], Intuit:["intuit"], GeekyAnts:["nativebase","builderx"]};
 const toneVar = {
   accent: "var(--accent)",
   accent2: "var(--accent-2)",
@@ -42,6 +43,7 @@ const toneVar = {
               </li>
             ))}
           </ul>
+          {links[r.company]?.map(id => <a class="launch" href={"#demo-"+id}>Try {({epilot:"portal versioning", jira:"Jira Issue View", intuit:"a meeting",nativebase:"NativeBase",builderx:"BuilderX"} as Record<string,string>)[id]} ↗</a>)}
         </div>
       </li>
     ))}
@@ -49,6 +51,7 @@ const toneVar = {
 </section>
 
 <style>
+  .launch { display:inline-block; margin:16px 20px 0 0; font-weight:600; text-underline-offset:4px; }
   .filters {
     display: flex;
     flex-wrap: wrap;

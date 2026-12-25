@@ -1,0 +1,81 @@
+<section class="portal-demo" data-portal-demo aria-label="Interactive energy portal release simulator">
+  <div class="pd-top"><span><i></i> Portal studio <b>/</b> Energy dashboard</span><span class="pd-status" data-status>Draft ready</span></div>
+  <div class="pd-body">
+    <div class="pd-preview">
+      <div class="pd-brand"><span class="pd-mark">✳</span> Solstice <small>ENERGY</small><span class="pd-avatar">SE</span></div>
+      <div class="pd-content">
+        <div class="pd-kicker">NETWORK OVERVIEW</div>
+        <h3 data-title>Energy overview</h3>
+        <div class="pd-metrics"><div><small>Live generation</small><strong>8.42 <em>MW</em></strong></div><div><small>Grid availability</small><strong>99.8 <em>%</em></strong></div></div>
+        <div class="pd-chart-head"><span data-chart-title>Generation profile</span><small data-period>24 hours</small></div>
+        <svg viewBox="0 0 340 95" role="img" aria-label="Illustrative energy generation profile" preserveAspectRatio="none">
+          <defs><linearGradient id="pd-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42d9b1" stop-opacity=".42"/><stop offset="1" stop-color="#42d9b1" stop-opacity=".02"/></linearGradient></defs>
+          <path d="M0 20H340 M0 45H340 M0 70H340 M0 94H340" stroke="#28463f" stroke-width="1" fill="none"/>
+          <path data-area d="M0 82 C22 80 29 75 45 73 S65 55 82 58 S103 38 119 40 S140 19 158 24 S182 10 200 17 S223 32 240 30 S258 47 274 45 S293 65 309 66 S329 75 340 72 L340 94 L0 94Z" fill="url(#pd-area)"/>
+          <path data-line d="M0 82 C22 80 29 75 45 73 S65 55 82 58 S103 38 119 40 S140 19 158 24 S182 10 200 17 S223 32 240 30 S258 47 274 45 S293 65 309 66 S329 75 340 72" stroke="#5ae6bd" stroke-width="2.5" fill="none"/>
+        </svg>
+        <div class="pd-axis"><span>00:00</span><span>12:00</span><span>23:59</span></div>
+        <div class="pd-broken" hidden data-broken>⚠ Dashboard unavailable <small>Published configuration failed validation.</small></div>
+      </div>
+    </div>
+    <div class="pd-controls">
+      <div class="pd-kicker">RELEASE CONTROL</div>
+      <h3>Version workspace</h3>
+      <div class="pd-rev"><span data-live>● Live v1</span><span data-draft>○ Draft v2</span></div>
+      <label class="pd-edit">Draft title <input data-edit value="Generation overview" maxlength="34" /></label>
+      <div class="pd-diff"><small>CONFIGURATION DIFF</small><div data-diff></div></div>
+      <div class="pd-actions"><button type="button" data-preview-release>Preview</button><button type="button" data-publish>Publish draft</button><button type="button" data-break>Break production</button><button type="button" data-rollback>Roll back</button></div>
+      <div class="pd-history" data-history>History · v1 current</div>
+      <p data-log aria-live="polite">Draft changes are ready for review.</p>
+      <button class="pd-reset" type="button" data-reset>↺ Reset simulation</button>
+    </div>
+  </div>
+</section>
+<style>
+.portal-demo{--mint:#64e5bd;background:#111d1b;color:#e5f1ec;border:1px solid #30463e;border-radius:16px;overflow:hidden;font-family:inherit;box-shadow:0 18px 42px #071b1220}
+.pd-top{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;background:#182721;border-bottom:1px solid #30463e;font-size:12px;font-weight:650;gap:8px}.pd-top i{display:inline-block;width:8px;height:8px;background:var(--mint);border-radius:50%;margin-right:7px;box-shadow:0 0 12px #64e5bd80}.pd-top b{color:#688278;margin:0 5px}.pd-status{color:var(--mint);border:1px solid #395a49;padding:4px 9px;border-radius:20px;font-size:10px;white-space:nowrap}
+.pd-body{display:grid;grid-template-columns:1.25fr .95fr;gap:20px;padding:20px}.pd-preview{background:linear-gradient(145deg,#183d32,#10271f 75%);border:1px solid #35594b;border-radius:12px;overflow:hidden;position:relative}.pd-brand{display:flex;align-items:center;gap:6px;padding:12px 15px;border-bottom:1px solid #35594b;font-size:16px;font-weight:750;letter-spacing:-.05em}.pd-mark{color:var(--mint);font-size:25px;line-height:1}.pd-brand small{font-size:8px;letter-spacing:.15em;color:#92b9a7}.pd-avatar{margin-left:auto;border:1px solid #547466;border-radius:50%;font-size:9px;letter-spacing:0;padding:6px;color:#b5d6c7}.pd-content{padding:17px;position:relative}.pd-kicker,.pd-diff>small{font-size:9px;letter-spacing:.16em;font-weight:750;color:#91b3a4}.portal-demo h3{margin:5px 0 12px;font-size:21px;letter-spacing:-.045em;color:inherit;line-height:1.2}.pd-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 17px}.pd-metrics>div{padding:9px 10px;background:#ffffff09;border:1px solid #355347;border-radius:8px}.pd-metrics small,.pd-chart-head small,.pd-axis,.pd-rev,.pd-controls p{font-size:10px;color:#a0bbae}.pd-metrics strong{display:block;font-size:23px;letter-spacing:-.05em;line-height:1.3}.pd-metrics em{font-size:11px;font-style:normal;color:#a0bbae}.pd-chart-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:650}.pd-preview svg{width:100%;height:78px;display:block;margin-top:5px}.pd-axis{display:flex;justify-content:space-between;font-size:9px}.pd-controls{min-width:0;padding:3px 0}.pd-rev{display:flex;gap:7px;flex-wrap:wrap}.pd-rev span{background:#20372c;border:1px solid #345342;border-radius:5px;padding:5px 8px;color:#a8e8c7}.pd-diff{background:#0c1713;border:1px solid #30463e;border-radius:8px;padding:10px;margin:12px 0}.pd-diff div div{font:11px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}:global(.pd-minus){color:#f0a394}:global(.pd-plus){color:#74e7b2}.pd-actions{display:flex;gap:6px;flex-wrap:wrap}.portal-demo button{font:inherit;font-size:11px;font-weight:650;border:1px solid #40594d;border-radius:7px;padding:8px 10px;color:#d7e7de;background:#22372d;cursor:pointer}.portal-demo button[data-publish]{background:var(--mint);color:#10261b;border-color:var(--mint)}.portal-demo button:disabled{opacity:.42;cursor:default}.portal-demo button:focus-visible{outline:2px solid #a0f6d7;outline-offset:2px}.pd-history{font-size:10px;color:#91b3a4;margin-top:10px}.pd-controls p{line-height:1.5;margin:10px 0 5px;min-height:15px}.portal-demo .pd-reset{background:transparent;border:0;color:#a0bbae;padding:3px 0;font-size:10px}.pd-broken{position:absolute;inset:0;background:#19251fee;display:grid;align-content:center;justify-content:center;text-align:center;color:#ffb6a2;font-weight:700;font-size:16px}.pd-broken[hidden]{display:none}.pd-broken small{display:block;font-size:11px;font-weight:400;margin-top:7px}
+@media(max-width:650px){.pd-body{grid-template-columns:1fr;padding:13px;gap:15px}.pd-top{padding:11px 13px}.pd-content{padding:13px}}
+.pd-edit{display:flex;gap:12px;align-items:center;font-size:13px;margin:12px 0}
+.pd-edit input{min-width:0;flex:1;background:#20372c;color:white;border:1px solid #45665b;padding:8px;border-radius:7px;font:inherit}
+.pd-controls p,.pd-history,.pd-rev,.pd-actions button,.pd-diff,.pd-top{font-size:13px}
+.pd-controls .pd-actions button{min-height:36px}
+.pd-content h3,.pd-diff{overflow-wrap:anywhere}
+.pd-body{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:720px){.pd-body{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+document.querySelectorAll<HTMLElement>('[data-portal-demo]').forEach(root=>{
+ const el=(s:string)=>root.querySelector<HTMLElement>(s)!;
+ const btn=(s:string)=>root.querySelector<HTMLButtonElement>(s)!;
+ const edit=root.querySelector<HTMLInputElement>('[data-edit]')!;
+ let preview=false;
+ let live=1, broken=false, published=false;
+ const render=()=>{
+  el('[data-history]').textContent=published?'History · v2 current · v1 retained':'History · v1 current';
+  el('[data-live]').textContent='● Live v'+live;
+  el('[data-draft]').textContent=published?'✓ Published':'○ Draft v2';
+  el('[data-status]').textContent=broken?'Production fault':published?'Published':'Draft ready';
+  const title=edit.value.trim()||'Generation overview';
+  el('[data-title]').textContent=live===2||preview?title:'Energy overview';
+  if(preview)el('[data-status]').textContent='Previewing v2';
+  edit.disabled=published;
+  btn('[data-preview-release]').disabled=published;
+  btn('[data-preview-release]').textContent=preview?'Show live':'Preview';
+  el('[data-chart-title]').textContent=live===2||preview?'Solar generation':'Generation profile';
+  el('[data-broken]').hidden=!broken;
+  el('[data-diff]').innerHTML=published?'<div class="pd-plus">✓ v2 configuration deployed</div>':'<div class="pd-minus">− title: Energy overview</div><div class="pd-plus">+ title: Generation overview</div><div class="pd-plus">+ chart: Solar generation</div>';
+  if(!published)el('[data-diff] .pd-plus').textContent='+ title: '+title;
+  btn('[data-publish]').disabled=published||broken;
+  btn('[data-break]').disabled=broken||!published;
+  btn('[data-rollback]').disabled=!published;
+ };
+ edit.oninput=()=>{preview=true;render()};
+ btn('[data-preview-release]').onclick=()=>{preview=!preview;render()};
+ btn('[data-publish]').onclick=()=>{preview=false;live=2;published=true;el('[data-log]').textContent='v2 published successfully. Previous version retained.';render()};
+ btn('[data-break]').onclick=()=>{broken=true;el('[data-log]').textContent='Production configuration failed. Roll back to v1.';render()};
+ btn('[data-rollback]').onclick=()=>{live=1;broken=false;published=false;el('[data-log]').textContent='v1 restored. Draft remains available.';render()};
+ btn('[data-reset]').onclick=()=>{preview=false;edit.value='Generation overview';live=1;broken=false;published=false;el('[data-log]').textContent='Draft changes are ready for review.';render()};
+ render();
+});
+</script>

@@ -1,0 +1,119 @@
+---
+const people = [
+  { name: 'You', color: '#80d8ce', bg: '#153e46' },
+  { name: 'Alex', color: '#e8b58e', bg: '#493b4c' },
+  { name: 'Sam', color: '#a9adf5', bg: '#30365b' },
+  { name: 'Jo', color: '#e8d184', bg: '#484331' },
+];
+---
+<section class="meeting-demo" aria-label="Interactive Intuit meeting simulation">
+  <div class="md-top"><span class="md-mark">i</span><strong>Intuit</strong><span class="md-sep"></span><span>Meet</span><span class="md-live"><i></i> Simulation</span></div>
+  <div class="md-stage">
+    <div class="md-grid">
+      {people.map((person, i) => <div class="md-person" data-person={i} style={'--bot:' + person.color + ';--tile:' + person.bg} hidden={i > 1}>
+        <svg viewBox="0 0 220 115" role="img" aria-label={'Illustrated robot participant ' + person.name}>
+          <g fill="none" stroke="var(--bot)" opacity=".18" stroke-width="1">
+            <path d="M13 82 H40 L53 69 M169 68 L183 54 H207 M20 28 H45 L55 38 M177 26 H199"/>
+            <circle cx="13" cy="82" r="3"/><circle cx="207" cy="54" r="3"/><circle cx="199" cy="26" r="3"/>
+          </g>
+          <ellipse cx="110" cy="114" rx="68" ry="9" fill="#000" opacity=".18"/>
+          <path d="M53 115 Q56 86 87 83 L133 83 Q164 87 168 115" fill="var(--bot)"/>
+          <path d="M86 84 Q110 98 134 84 L129 102 Q110 110 91 102Z" fill="#223746" opacity=".55"/>
+          <path d="M110 29 V17" stroke="var(--bot)" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="14" r="5" fill="var(--bot)"/>
+          <rect x="65" y="46" width="10" height="23" rx="5" fill="var(--bot)"/><rect x="145" y="46" width="10" height="23" rx="5" fill="var(--bot)"/>
+          <rect x="73" y="29" width="74" height="55" rx="19" fill="var(--bot)"/>
+          <rect x="79" y="39" width="62" height="32" rx="12" fill="#172936"/>
+          <circle cx="94" cy="54" r="5" fill="#f3f9ff"/><circle cx="126" cy="54" r="5" fill="#f3f9ff"/>
+          <path d="M104 62 Q110 67 116 62" fill="none" stroke="var(--bot)" stroke-width="2" stroke-linecap="round"/>
+          {i % 2 === 1 && <path d="M83 75 Q110 83 137 75" fill="none" stroke="#223746" opacity=".5" stroke-width="2"/>}
+          <circle cx="136" cy="76" r="2" fill="#223746" opacity=".65"/>
+          <path d="M83 34 Q98 30 111 32" fill="none" stroke="#fff" opacity=".45" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>{person.name}</span><i class="md-mic" aria-label="Microphone on">●</i>
+      </div>)}
+    </div>
+    <div class="md-share" hidden>
+      <strong>Meeting architecture</strong>
+      <svg viewBox="0 0 420 125" role="img" aria-label="Participants connect through a meeting service with redundant media paths">
+        <g fill="none" stroke="#83c9ff" stroke-width="2"><path d="M95 62 H145 M275 62 H310 V32 H335 M310 62 V94 H335"/><path d="M275 62 H310"/></g>
+        <g fill="#29425b" stroke="#80b8eb"><rect x="8" y="39" width="87" height="46" rx="8"/><rect x="145" y="36" width="130" height="52" rx="8"/><rect x="335" y="12" width="77" height="39" rx="8"/><rect x="335" y="75" width="77" height="39" rx="8"/></g>
+        <g fill="#e4f3ff" font-size="12" text-anchor="middle" font-family="system-ui"><text x="51" y="66">Clients</text><text x="210" y="58">Meeting</text><text x="210" y="73">service</text><text x="373" y="36">Media A</text><text x="373" y="99">Media B</text></g>
+      </svg>
+    </div>
+    <div class="md-lobby" hidden><strong>Meeting ended</strong><p>Join again to restart the simulation.</p><button type="button" data-action="join">Join meeting</button></div>
+  </div>
+  <div class="md-controls">
+    <button type="button" data-action="add">＋ Add participant</button>
+    <button type="button" data-action="network">◉ Network test</button>
+    <button type="button" data-action="share">▣ Share diagram</button>
+    <button type="button" data-action="leave" class="md-leave">Leave</button>
+  </div>
+  <div class="md-status" role="status" aria-live="polite"><i></i><span>Connection stable · 2 participants</span></div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.meeting-demo').forEach(root => {
+    const people = [...root.querySelectorAll<HTMLElement>('.md-person')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-action]')];
+    const stage = root.querySelector<HTMLElement>('.md-stage')!;
+    const grid = root.querySelector<HTMLElement>('.md-grid')!;
+    const share = root.querySelector<HTMLElement>('.md-share')!;
+    const lobby = root.querySelector<HTMLElement>('.md-lobby')!;
+    const status = root.querySelector<HTMLElement>('.md-status')!;
+    const statusText = status.querySelector('span')!;
+    const shareButton = root.querySelector<HTMLButtonElement>('[data-action="share"]')!;
+    let count = 2, joined = true, sharing = false, testing = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const render = () => {
+      people.forEach((p,i) => p.hidden = !joined || i >= count);
+      grid.hidden = !joined || sharing;
+      share.hidden = !joined || !sharing;
+      lobby.hidden = joined;
+      buttons.forEach(b => { if(b.dataset.action !== 'join') b.disabled = !joined; });
+      root.querySelector<HTMLButtonElement>('[data-action="add"]')!.disabled = !joined || count >= people.length;
+      root.querySelector<HTMLButtonElement>('[data-action="network"]')!.disabled = !joined || testing;
+      shareButton.textContent = sharing ? '▣ Stop sharing' : '▣ Share diagram';
+      status.classList.toggle('md-warning', testing);
+      statusText.textContent = !joined ? 'Disconnected' : testing ? 'Poor network · switching media path…' : 'Connection stable · ' + count + ' participants';
+    };
+    buttons.forEach(button => button.addEventListener('click', () => {
+      switch(button.dataset.action) {
+        case 'add': count = Math.min(count + 1, people.length); break;
+        case 'share': sharing = !sharing; break;
+        case 'leave': joined = false; sharing = false; testing = false; clearTimeout(timer); break;
+        case 'join': joined = true; count = 2; break;
+        case 'network':
+          testing = true;
+          timer = setTimeout(() => { testing = false; render(); statusText.textContent = 'Connection recovered · ' + count + ' participants'; }, 2200);
+          break;
+      }
+      render();
+      if (button.dataset.action === 'leave') root.querySelector<HTMLButtonElement>('[data-action="join"]')!.focus();
+      if (button.dataset.action === 'join') root.querySelector<HTMLButtonElement>('[data-action="add"]')!.focus();
+    }));
+    render();
+  });
+</script>
+<style>
+  .meeting-demo{background:#10202e;color:#e5edf6;border:1px solid #31465a;border-radius:14px;overflow:hidden;font-family:system-ui,sans-serif}
+  .meeting-demo [hidden]{display:none!important}
+  .md-top{height:47px;display:flex;align-items:center;gap:9px;padding:0 17px;border-bottom:1px solid #304355;background:#192b3b;font-size:13px}
+  .md-mark{width:25px;height:25px;display:grid;place-items:center;background:#1885ef;color:white;border-radius:8px;font-family:Georgia,serif;font-size:23px;font-weight:bold}
+  .md-sep{height:17px;border-left:1px solid #4c6073}.md-live{margin-left:auto;font-size:11px;color:#a9bacb;display:flex;align-items:center;gap:6px}
+  .md-live i,.md-status i{width:8px;height:8px;border-radius:50%;background:#66d6ae}
+  .md-stage{padding:14px 16px;background:radial-gradient(ellipse at 50% 0%,#263e52,#10202e 75%);min-height:155px;display:grid;align-items:center}
+  .md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px}
+  .md-person{position:relative;border:1px solid #ffffff20;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,var(--tile),#152431);min-width:0}
+  .md-person svg{display:block;width:100%;max-height:155px}
+  .md-person span,.md-mic{position:absolute;bottom:7px;font-size:11px;background:#10202ebb;border-radius:5px;padding:3px 6px}
+  .md-person span{left:7px}.md-mic{right:7px;color:#79dfb5;font-style:normal}
+  .md-controls{display:flex;flex-wrap:wrap;gap:7px;padding:11px 16px;border-top:1px solid #304355}
+  .md-controls button,.md-lobby button{font:inherit;font-size:12px;font-weight:600;border:1px solid #41576a;background:#263b4e;color:#e5edf6;border-radius:8px;padding:8px 10px;cursor:pointer}
+  .md-controls button:hover:not(:disabled),.md-lobby button:hover{background:#365168}
+  .md-controls button:disabled{opacity:.45;cursor:default}
+  .md-controls .md-leave{background:#74343d;border-color:#a4515d;margin-left:auto}
+  .meeting-demo button:focus-visible{outline:3px solid #85c8ff;outline-offset:2px}
+  .md-status{border-top:1px solid #304355;display:flex;align-items:center;gap:8px;padding:9px 16px;color:#b4c5d5;font-size:11px}
+  .md-warning i{background:#f7bd61}.md-share,.md-lobby{text-align:center;font-size:14px}.md-share svg{display:block;width:min(100%,440px);margin:5px auto 0}.md-lobby p{font-size:12px;color:#b4c5d5}
+  @media(min-width:700px){.md-stage{min-height:205px}.md-person svg{max-height:180px}}
+  @media(max-width:520px){.md-stage{padding:9px}.md-grid{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.md-controls{padding:9px;gap:5px}.md-controls button{font-size:11px;padding:7px}.md-mic{display:none}}
+</style>

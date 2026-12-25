@@ -1,0 +1,60 @@
+<section class="wrap section" id="lab" aria-labelledby="bench">
+  <div class="section-head">
+    <p class="kicker">// after hours</p>
+    <h2 class="h2" id="bench">On my workbench</h2>
+    <p class="lede">My first ESP32 timing puzzle. Two flashes looked like one. Try shortening the gap until your eyes stop seeing the difference.</p>
+  </div>
+  <div class="bench">
+    <svg viewBox="0 0 340 180" role="img" aria-label="Illustrated ESP32 board with an LED connected to pin 23">
+      <path d="M180 40H271Q290 40 290 59V81M180 141H251Q272 141 272 120V81" stroke="#b5daff" fill="none" stroke-width="3"/>
+      <path d="M180 40H271Q290 40 290 59V81" stroke="#d8f558" fill="none" stroke-width="3"/>
+      <rect x="226" y="34" width="30" height="12" rx="3" fill="#e9c490"/>
+      <path stroke="#794231" stroke-width="4" d="M231 34v12m9-12v12m10-12v12"/>
+      <rect x="21" y="23" width="176" height="134" rx="10" fill="#153f39" stroke="#458672"/>
+      {Array.from({length:14},(_,i)=><g fill="#e2c998"><circle cx={31+i*12} cy="33" r="3"/><circle cx={31+i*12} cy="147" r="3"/></g>)}
+      <rect x="77" y="53" width="91" height="74" rx="5" fill="#b9c2be"/>
+      <path d="M90 67h22v7H90v7h22" fill="none" stroke="#525d58" stroke-width="3"/>
+      <rect x="12" y="74" width="32" height="32" rx="3" fill="#879391"/>
+      <text x="90" y="111" font-family="monospace" font-weight="bold" fill="#24342c">ESP32</text>
+      <text x="157" y="48" font-family="monospace" font-size="10" fill="#f3f5ee">23</text>
+      <g id="diode"><path d="M264 96V79a17 17 0 0 1 34 0v17z" fill="currentColor"/><rect x="260" y="94" width="42" height="6" rx="3" fill="currentColor"/></g>
+    </svg>
+    <div class="tuning">
+      <label for="gap">Gap between flashes <output id="ms">180 ms</output></label>
+      <input type="range" min="0" max="500" step="10" value="180" id="gap"/>
+      <code>flash(150); delay(<span id="duration">180</span>); flash(150);</code>
+      <button class="pill" id="blink">Run two flashes</button>
+    </div>
+  </div>
+</section>
+<script>
+  const gap=document.querySelector<HTMLInputElement>('#gap')!;
+  const led=document.getElementById('diode')!;
+  const run=document.querySelector<HTMLButtonElement>('#blink')!;
+  gap.oninput=()=>{
+    document.getElementById('ms')!.textContent=gap.value+' ms';
+    document.getElementById('duration')!.textContent=gap.value;
+  };
+  run.onclick=async()=>{
+    gap.disabled=run.disabled=true;
+    const wait=(n:number)=>new Promise(resolve=>setTimeout(resolve,n));
+    for(const delay of [0,Number(gap.value)]){
+      if(delay) await wait(delay);
+      led.classList.add('lit'); await wait(150); led.classList.remove('lit');
+    }
+    gap.disabled=run.disabled=false;
+  };
+</script>
+<style>
+  .bench{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+  svg{background:radial-gradient(#45504d 1px,transparent 1px) center / 16px 16px,#111b1b;width:100%;height:100%;padding:5%}
+  #diode{color:#697b3f;transition:none}
+  #diode:global(.lit){color:#d5ff40;filter:drop-shadow(0 0 16px #dbff3c)}
+  .tuning{display:grid;gap:17px;padding:clamp(16px,4vw,44px);min-width:0}
+  input{width:100%;accent-color:var(--accent)}
+  label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+  output,code{font:14px var(--font-mono);color:var(--accent)}
+  code{color:var(--text-soft);font-size:13px}
+  button{font:600 15px var(--font-sans);background:none;cursor:pointer;justify-self:start}
+  @media(max-width:720px){.bench{grid-template-columns:1fr}}
+</style>
